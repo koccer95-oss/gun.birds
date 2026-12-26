@@ -375,9 +375,44 @@
     .b-item:hover { border-color: var(--gold); }
     .b-item.active { background: var(--gold); color: #161004; border-color: var(--gold-hi); }
     .b-hint { width: 100%; text-align: center; font-size: 11px; color: #7dd3fc; font-weight: 700; margin-top: 2px; }
+  #birds-splash {
+      position: fixed; inset: 0; z-index: 999;
+      background: radial-gradient(circle at center, #241a08 0%, #070a12 72%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+      cursor: pointer; transition: opacity 0.55s ease;
+    }
+    #birds-splash.hide { opacity: 0; pointer-events: none; }
+    .birds-emblem {
+      filter: drop-shadow(0 0 24px rgba(250, 204, 21, 0.75));
+      animation: birdsPop 0.85s cubic-bezier(.2,.9,.3,1) both;
+    }
+    .birds-word {
+      font-size: clamp(44px, 9vw, 76px); font-weight: 900; letter-spacing: 0.22em; padding-left: 0.22em;
+      background: linear-gradient(120deg, #92400e 0%, #f59e0b 25%, #fef08a 48%, #f59e0b 70%, #fef9c3 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 4px 22px rgba(245, 185, 66, 0.65));
+      animation: birdsPop 0.9s cubic-bezier(.2,.9,.3,1) both, goldShine 1.8s linear infinite;
+    }
+    .birds-sub { font-size: 12px; letter-spacing: 0.35em; color: #fde68a; opacity: 0.85; font-weight: 800; }
+    @keyframes birdsPop { from { opacity: 0; transform: scale(0.84) translateY(12px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    @keyframes goldShine { to { background-position: 220% center; } }
   </style>
 </head>
 <body>
+  <div id="birds-splash" title="클릭하여 건너뛰기">
+    <svg class="birds-emblem" width="110" height="74" viewBox="0 0 110 74" fill="none">
+      <defs>
+        <linearGradient id="gBird" x1="0" y1="0" x2="110" y2="74" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/>
+        </linearGradient>
+      </defs>
+      <path d="M55 44 C42 22, 18 10, 4 14 C16 26, 20 34, 34 40 C22 42, 14 48, 8 56 C24 54, 40 50, 55 58 C70 50, 86 54, 102 56 C96 48, 88 42, 76 40 C90 34, 94 26, 106 14 C92 10, 68 22, 55 44 Z" fill="url(#gBird)" stroke="#fef9c3" stroke-width="2"/>
+      <polygon points="55,14 60,26 55,34 50,26" fill="#fef08a"/>
+    </svg>
+    <div class="birds-word">BIRDS</div>
+    <div class="birds-sub">STUDIO PRESENTS</div>
+  </div>
   <div id="game-wrap">
     <canvas id="game"></canvas>
   </div>
@@ -3883,6 +3918,17 @@
     }
     document.getElementById('btn-pick-pc').onclick = () => selectDevice('off');
     document.getElementById('btn-pick-mobile').onclick = () => selectDevice('on');
+
+    const splashEl = document.getElementById('birds-splash');
+    if (splashEl) {
+      const closeSplash = () => {
+        if (splashEl.classList.contains('hide')) return;
+        splashEl.classList.add('hide');
+        setTimeout(() => splashEl.remove(), 580);
+      };
+      splashEl.onclick = closeSplash;
+      setTimeout(closeSplash, 1900);
+    }
 
     loadSettings();
     updateHUD();
