@@ -486,6 +486,71 @@
       background: #0f172a; border: 1px solid #475569; color: #fda4af;
     }
     .craft-chip.ok { border-color: #34d399; color: #6ee7b7; }
+
+    /* ── 촌장 퀘스트 & 대장장이 조합 UI ── */
+    .quest-card {
+      background: var(--panel2); border: 1.5px solid var(--border); border-radius: 13px;
+      padding: 13px 15px; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .quest-card.active { border-color: var(--gold-hi); background: rgba(245, 185, 66, 0.12); }
+    .quest-card.done { opacity: 0.55; border-color: #34d399; }
+    .smith-bench {
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.98));
+      border: 2px solid #f59e0b; border-radius: 14px; padding: 13px; margin-bottom: 14px;
+    }
+    .smith-inv-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 7px; max-height: 175px; overflow-y: auto; margin: 9px 0;
+    }
+    .smith-slot {
+      background: #0b1120; border: 1px solid #334155; border-radius: 9px;
+      padding: 7px 9px; display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; font-weight: 800;
+    }
+    .smith-slot.picked { border-color: var(--gold-hi); background: rgba(245, 185, 66, 0.14); }
+    .qty-ctrl { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .qty-btn {
+      background: #1e293b; color: #f8fafc; border: 1px solid #475569;
+      border-radius: 6px; padding: 2px 7px; font-size: 11px; font-weight: 900; cursor: pointer;
+    }
+    .qty-btn:hover { border-color: var(--gold); }
+    .recipe-row {
+      background: var(--panel2); border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 11px 13px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .recipe-row.ready { border-color: #34d399; }
+    .act-btn.cd-on { opacity: 0.62; border-color: #f43f5e; }
+    .curse-pill {
+      border-color: rgba(192, 132, 252, 0.9); color: #f5d0fe;
+      background: rgba(88, 28, 135, 0.85); display: none;
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.5);
+    }
+    .curse-pill.show { display: flex; }
+
+    /* ── 마을 촌장 리얼 대화창 ── */
+    .chief-dialog {
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.98));
+      border: 2px solid var(--gold); border-radius: 15px; padding: 15px;
+      margin-bottom: 14px; display: flex; gap: 14px; align-items: flex-start;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    }
+    .chief-portrait {
+      width: 62px; height: 62px; border-radius: 14px; flex-shrink: 0;
+      background: linear-gradient(135deg, #ca8a04, #78350f);
+      border: 2px solid #fef08a; display: flex; align-items: center; justify-content: center;
+      font-size: 34px; box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+    }
+    .chief-speech {
+      font-size: 13.5px; color: #f8fafc; line-height: 1.65;
+      background: rgba(10, 14, 23, 0.65); border: 1px solid #334155;
+      border-radius: 11px; padding: 10px 12px; margin: 6px 0 10px;
+    }
+    .realm-divider {
+      margin: 14px 0 8px; padding: 7px 11px; border-radius: 9px;
+      background: linear-gradient(90deg, rgba(127, 29, 29, 0.72), rgba(88, 28, 135, 0.65));
+      border: 1px solid #c084fc; font-size: 12.5px; font-weight: 900; color: #f5d0fe;
+    }
   </style>
 </head>
 <body>
@@ -520,6 +585,7 @@
       </div>
       <div class="ui-pill" id="hud-zone">🏘️ 시작의 마을</div>
       <div class="ui-pill pvp-pill" id="hud-pvp-badge">🔥 자유 PVP 활성</div>
+      <div class="ui-pill curse-pill" id="hud-curse-badge">😈 악마의 저주 (-50%)</div>
       <div class="ui-pill guild-pill" id="hud-guild-pill">🏰 <span id="hud-guild-name"></span></div>
       <div class="ui-pill gold-pill"><span>🪙</span><span id="hud-coin">0</span>G</div>
       <div class="ui-pill dia-pill"><span>💎</span><span id="hud-dia">0</span></div>
@@ -530,6 +596,7 @@
       <button class="nav-btn accent" id="btn-open-map">🗺️ 사냥터/야생</button>
       <button class="nav-btn green" id="btn-open-gunshop">🔫 상점/갑옷</button>
       <button class="nav-btn blue" id="btn-open-merchant">💰 상인</button>
+      <button class="nav-btn" id="btn-open-chief" style="border-color:#fde047; color:#fef08a;">📜 퀘스트</button>
       <button class="nav-btn" id="btn-open-dungeon" style="border-color:#f97316; color:#fed7aa;">⚔️ 던전/파티</button>
       <button class="nav-btn" id="btn-open-guild" style="border-color:#c084fc; color:#e9d5ff;">🏰 길드</button>
       <button class="nav-btn" id="btn-open-rank">🏆 랭킹</button>
@@ -611,6 +678,12 @@
     </div>
 
     <div id="weapon-hud">
+      <button class="act-btn" id="btn-elixir" title="불멸의 약 사용 (C · 3초 무적)">
+        <span class="ic">🧪</span><span id="hud-elixir-lbl">약 0 [C]</span>
+      </button>
+      <button class="act-btn" id="btn-shield" title="지우개 방패 방어 (우클릭 · 3초 50% 감뎀)">
+        <span class="ic">🛡️</span><span id="hud-shield-lbl">방패 없음</span>
+      </button>
       <button class="act-btn" id="btn-axe-mode" title="도끼 채집 모드 (T)">
         <span class="ic">🪓</span><span>도끼 [T]</span>
       </button>
@@ -725,10 +798,10 @@
         <button class="modal-close" data-close="modal-gunshop">✕</button>
       </div>
       <div class="tabs">
-        <button class="tab-btn active" data-shoptab="guns">🔫 총기 (14종)</button>
+        <button class="tab-btn active" data-shoptab="guns">🔫 총기 (16종)</button>
         <button class="tab-btn" data-shoptab="enhance">⚒️ 강화 (Lv.40+)</button>
-        <button class="tab-btn" data-shoptab="armors">🛡️ 갑옷 (6종)</button>
-        <button class="tab-btn" data-shoptab="axes">🪓 도끼 (6종)</button>
+        <button class="tab-btn" data-shoptab="armors">🛡️ 갑옷 (8종)</button>
+        <button class="tab-btn" data-shoptab="axes">🪓 도끼 (7종)</button>
         <button class="tab-btn" data-shoptab="defense">🤖 포탑 & 탄약</button>
       </div>
 
@@ -911,6 +984,47 @@
         <div id="dungeon-cd-note" style="font-size:12px; font-weight:800; color:#6ee7b7;">✅ 지금 입장 가능 (5분마다 1회)</div>
       </div>
       <div id="dungeon-list"></div>
+    </div>
+  </div>
+
+  <!-- ───────── 모달 9: 마을 촌장 리얼 대화 퀘스트 ───────── -->
+  <div class="modal-bg" id="modal-chief">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2>👴 마을 촌장 관저 · 퀘스트</h2>
+        <button class="modal-close" data-close="modal-chief">✕</button>
+      </div>
+      <div id="chief-dialog-wrap"></div>
+      <div style="font-size:12.5px; font-weight:900; color:var(--gold-hi); margin-bottom:7px;">📜 전체 퀘스트 진행 기록</div>
+      <div id="chief-quest-list"></div>
+    </div>
+  </div>
+
+  <!-- ───────── 모달 10: 마을 대장장이 제작 ───────── -->
+  <div class="modal-bg" id="modal-blacksmith">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2>⚒️ 마을 대장장이 (🪙 <span id="smith-gold">0</span>G)</h2>
+        <button class="modal-close" data-close="modal-blacksmith">✕</button>
+      </div>
+      <div class="smith-bench">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <b style="color:var(--gold-hi); font-size:14px;">📦 보유 아이템 수량 선택 → 제작</b>
+          <div class="btn-row">
+            <label style="font-size:12px; font-weight:800; color:#fde047; display:flex; align-items:center; gap:5px; cursor:pointer;">
+              <input type="checkbox" id="smith-use-1eok" /> 🪙 1억 골드 투입 (황금 리볼버용)
+            </label>
+            <button class="nav-btn" id="btn-smith-clear" style="padding:4px 9px; font-size:11px;">선택 초기화</button>
+          </div>
+        </div>
+        <div class="smith-inv-grid" id="smith-inv-grid"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:8px;">
+          <div id="smith-match-msg" style="font-size:12.5px; font-weight:800; color:#94a3b8;">보유 재료의 수량을 선택하거나 아래 도감에서 [자동 담기]를 누르세요.</div>
+          <button class="nav-btn accent" id="btn-smith-craft" disabled>⚒️ 제작하기</button>
+        </div>
+      </div>
+      <div style="font-weight:900; color:var(--gold-hi); margin-bottom:8px;">📜 대장장이 제작 도감 & 특수 장비 장착</div>
+      <div id="smith-recipe-list"></div>
     </div>
   </div>
 
@@ -1102,31 +1216,153 @@
         mag: 40, dmg: 3150, fireCd: 0.11, reload: 1.20, speed: 2450, spread: 0.005, pierce: 6, crit: 0.50, auto: true,
         color: '#4c1d95', accent: '#fde047', len: 72, recoil: 4.8, sound: 'mythic',
         desc: '모든 사냥터 전리품 10개씩 합체 제작! 균형 잡힌 서버 1티어 최강 소총.'
+      },
+      energy_bayonet: {
+        id: 'energy_bayonet', key: '\\', name: '에너지 총검', icon: '⚔️', price: 100000000,
+        mag: 50, dmg: 4200, fireCd: 0.125, reload: 1.15, speed: 3000, spread: 0.006, pierce: 6, crit: 0.55, auto: true,
+        isBeam: true, beamRange: 960, rapidBeam: true, meleeMult: 3.0,
+        color: '#0e7490', accent: '#22d3ee', len: 78, recoil: 3.8, sound: 'eb_beam',
+        desc: '1억G 하이브리드 무기! 뷰뷰뷰뷰븅 에너지 빔 연사 + [E] 초강력 에너지 총검 베기!'
+      },
+      golden_revolver: {
+        id: 'golden_revolver', key: ';', name: '황금 리볼버', icon: '👑', price: 0, craftOnly: true, craftBy: 'blacksmith',
+        mag: 6, dmg: 29000, fireCd: 0.34, reload: 1.22, speed: 2400, spread: 0.004, pierce: 7, crit: 0.75, auto: false,
+        color: '#b45309', accent: '#fde047', len: 42, recoil: 10.5, sound: 'golden_rev',
+        desc: '대장장이 제작 전설 리볼버! 탄창 6발 · 치명타 75% · 압도적 단발 화력!'
       }
     };
     const GUN_KEYS = Object.keys(GUNS);
 
-    // 🛡️ 방어구 6종 (가죽 · 청동 · 철 · 금 · 옥 · 다이아몬드)
+    // 🛡️ 방어구 8종 (가죽 · 청동 · 철 · 금 · 옥 · 사슴 · 다이아몬드 · 딱정벌레)
     const ARMORS = {
-      leather: { id: 'leather', name: '가죽 갑옷',     icon: '🧥', price: 350,    def: 0.12, hp: 60,   col: '#92400e', trim: '#d97706', desc: '피해 12% 감소 · 최대 HP +60' },
-      bronze:  { id: 'bronze',  name: '청동 갑옷',     icon: '🥉', price: 1800,   def: 0.22, hp: 160,  col: '#b45309', trim: '#fcd34d', desc: '피해 22% 감소 · 최대 HP +160' },
-      iron:    { id: 'iron',    name: '철 갑옷',       icon: '🛡️', price: 7500,   def: 0.34, hp: 360,  col: '#64748b', trim: '#e2e8f0', desc: '피해 34% 감소 · 최대 HP +360' },
-      gold:    { id: 'gold',    name: '금 갑옷',       icon: '👑', price: 28000,  def: 0.45, hp: 750,  col: '#d97706', trim: '#fef08a', desc: '피해 45% 감소 · 최대 HP +750' },
-      jade:    { id: 'jade',    name: '옥 갑옷',       icon: '🟢', price: 95000,  def: 0.56, hp: 1500, col: '#059669', trim: '#6ee7b7', desc: '신비한 비취 옥 갑옷! 피해 56% 감소 · 최대 HP +1,500' },
-      diamond: { id: 'diamond', name: '다이아몬드 갑옷',icon: '💎', price: 300000, def: 0.68, hp: 3200, col: '#0284c7', trim: '#bae6fd', desc: '최강 다이아몬드 방어구! 피해 68% 감소 · 최대 HP +3,200' }
+      leather:      { id: 'leather',      name: '가죽 갑옷',     icon: '🧥', price: 350,    def: 0.12, hp: 60,   col: '#92400e', trim: '#d97706', desc: '피해 12% 감소 · 최대 HP +60' },
+      bronze:       { id: 'bronze',       name: '청동 갑옷',     icon: '🥉', price: 1800,   def: 0.22, hp: 160,  col: '#b45309', trim: '#fcd34d', desc: '피해 22% 감소 · 최대 HP +160' },
+      iron:         { id: 'iron',         name: '철 갑옷',       icon: '🛡️', price: 7500,   def: 0.34, hp: 360,  col: '#64748b', trim: '#e2e8f0', desc: '피해 34% 감소 · 최대 HP +360' },
+      gold:         { id: 'gold',         name: '금 갑옷',       icon: '👑', price: 28000,  def: 0.45, hp: 750,  col: '#d97706', trim: '#fef08a', desc: '피해 45% 감소 · 최대 HP +750' },
+      jade:         { id: 'jade',         name: '옥 갑옷',       icon: '🟢', price: 95000,  def: 0.56, hp: 1500, col: '#059669', trim: '#6ee7b7', desc: '신비한 비취 옥 갑옷! 피해 56% 감소 · 최대 HP +1,500' },
+      deer_armor:   { id: 'deer_armor',   name: '사슴 갑옷',     icon: '🦌', price: 0, craftOnly: true, def: 0.63, hp: 2500, col: '#78350f', trim: '#fef3c7', desc: '[대장장이 제작] 피해 63% 감소 · 최대 HP +2,500' },
+      diamond:      { id: 'diamond',      name: '다이아몬드 갑옷',icon: '💎', price: 300000, def: 0.68, hp: 3200, col: '#0284c7', trim: '#bae6fd', desc: '피해 68% 감소 · 최대 HP +3,200' },
+      beetle_armor: { id: 'beetle_armor', name: '딱정벌레 갑옷', icon: '🪲', price: 0, craftOnly: true, def: 0.78, hp: 7800, col: '#854d0e', trim: '#fde047', desc: '[대장장이 최강 갑옷] 피해 78% 감소 · 최대 HP +7,800!' }
     };
     const ARMOR_KEYS = Object.keys(ARMORS);
 
-    // 🪓 도끼 6종 (나무 · 돌 · 철 · 은 · 금 · 다이아)
+    // 🪓 도끼 7종 (나무 · 돌 · 철 · 은 · 금 · 다이아 · 1티어 용암 검)
     const AXES = {
-      wood_axe:    { id: 'wood_axe',    name: '나무 도끼',   icon: '🪵', price: 40,    dmg: 18,  woodMult: 1, col: '#b45309', edge: '#fde68a', desc: '기본 벌목 도끼. 나무 채집 +1배.' },
-      stone_axe:   { id: 'stone_axe',   name: '돌도끼',      icon: '🪨', price: 180,   dmg: 28,  woodMult: 2, col: '#64748b', edge: '#e2e8f0', desc: '단단한 석기 도끼. 벌목량 2배!' },
-      iron_axe:    { id: 'iron_axe',    name: '철도끼',      icon: '⛏️', price: 650,   dmg: 44,  woodMult: 3, col: '#94a3b8', edge: '#ffffff', desc: '날카로운 강철 도끼. 벌목량 3배!' },
-      silver_axe:  { id: 'silver_axe',  name: '은도끼',      icon: '🥈', price: 1800,  dmg: 68,  woodMult: 5, col: '#e2e8f0', edge: '#bae6fd', desc: '반짝이는 순은 도끼. 벌목량 5배!' },
-      gold_axe:    { id: 'gold_axe',    name: '금도끼',      icon: '🥇', price: 4500,  dmg: 100, woodMult: 8, col: '#f59e0b', edge: '#fef08a', desc: '황금빛 명품 도끼. 벌목량 8배!' },
-      diamond_axe: { id: 'diamond_axe', name: '다이아 도끼', icon: '💎', price: 12000, dmg: 160, woodMult: 14, col: '#0284c7', edge: '#7dd3fc', desc: '최강의 다이아몬드 도끼! 한두 번에 벌목 + 14배!' }
+      wood_axe:    { id: 'wood_axe',    name: '나무 도끼',       icon: '🪵', price: 40,    dmg: 18,  woodMult: 1,  col: '#b45309', edge: '#fde68a', desc: '기본 벌목 도끼. 나무 채집 +1배.' },
+      stone_axe:   { id: 'stone_axe',   name: '돌도끼',          icon: '🪨', price: 180,   dmg: 28,  woodMult: 2,  col: '#64748b', edge: '#e2e8f0', desc: '단단한 석기 도끼. 벌목량 2배!' },
+      iron_axe:    { id: 'iron_axe',    name: '철도끼',          icon: '⛏️', price: 650,   dmg: 44,  woodMult: 3,  col: '#94a3b8', edge: '#ffffff', desc: '날카로운 강철 도끼. 벌목량 3배!' },
+      silver_axe:  { id: 'silver_axe',  name: '은도끼',          icon: '🥈', price: 1800,  dmg: 68,  woodMult: 5,  col: '#e2e8f0', edge: '#bae6fd', desc: '반짝이는 순은 도끼. 벌목량 5배!' },
+      gold_axe:    { id: 'gold_axe',    name: '금도끼',          icon: '🥇', price: 4500,  dmg: 100, woodMult: 8,  col: '#f59e0b', edge: '#fef08a', desc: '황금빛 명품 도끼. 벌목량 8배!' },
+      diamond_axe: { id: 'diamond_axe', name: '다이아 도끼',     icon: '💎', price: 12000, dmg: 160, woodMult: 14, col: '#0284c7', edge: '#7dd3fc', desc: '다이아몬드 도끼! 벌목량 14배!' },
+      lava_sword:  { id: 'lava_sword',  name: '용암 검 (도끼)',  icon: '🔥', price: 0, craftOnly: true, dmg: 380, woodMult: 24, fireEffect: true, col: '#dc2626', edge: '#fde047', desc: '[대장장이 제작 · 도끼 1티어] 화염 폭발 효과 + 벌목량 24배!' }
     };
     const AXE_KEYS = Object.keys(AXES);
+
+    // 👴 마을 촌장 7단계 리얼 대화 퀘스트 (직접 찾아가 수락 & 보상 수령)
+    const CHIEF_QUESTS = [
+      {
+        step: 0, title: '1단계 · 튜토리얼: 첫 출정', reqLv: 1, kind: 'kill_any', target: 3,
+        desc: '오른쪽 사냥터로 나가 몬스터 3마리를 처치하고 돌아오세요.',
+        intro: '“오, 새로 온 총잡이로군! 반갑네. 마을 밖 지우개 사냥터가 소란스러워서 말이야. 총 손맛도 익힐 겸 몬스터 3마리만 처치하고 내게 다시 들러주게. 넉넉하진 않지만 여비 100골드를 챙겨두겠네!”',
+        progress: '“아직 사냥이 덜 끝났나 보군? 마을 오른쪽 출구로 나가 몬스터 3마리를 잡고 돌아오게나. 탄약이 떨어지면 R키로 장전하는 걸 잊지 말고!”',
+        done: '“허허, 아주 깔끔한 사격 솜씨구먼! 약속한 100골드일세. 이 돈으로 탄약을 보급하거나 리볼버를 장만해 보게나.”',
+        rewardTxt: '🪙 100G',
+        give: () => { save.coins += 100; }
+      },
+      {
+        step: 1, title: '2단계 · 정식 사냥꾼의 자격 (Lv.7 제한)', reqLv: 7, kind: 'kill_any', target: 10,
+        desc: 'Lv.7 이상에서 몬스터 10마리를 처치하고 촌장에게 보고하세요.',
+        intro: '“제법 늠름해졌구먼! Lv.7까지 성장했으니 이제 진짜 의뢰를 맡겨도 되겠어. 사냥터 몬스터 10마리를 정리하고 돌아오면, 내가 아껴두던 귀한 다이아 1개를 자네에게 내어주겠네.”',
+        progress: '“몬스터 10마리 토벌은 순조로운가? 다 마치면 반드시 마을로 돌아와 내게 직접 보고해야 보상을 받을 수 있네.”',
+        done: '“훌륭하네! 이제 자네는 우리 마을이 인정한 정식 사냥꾼이야. 여기 귀한 💎 다이아 1개를 받게!”',
+        rewardTxt: '💎 다이아 1개',
+        give: () => { save.diamonds += 1; }
+      },
+      {
+        step: 2, title: '3단계 · 던전 원정 준비 (Lv.10 제한)', reqLv: 10, kind: 'kill_any', target: 20,
+        desc: 'Lv.10 이상에서 몬스터 20마리를 처치하고 촌장에게 돌아오세요.',
+        intro: '“벌써 Lv.10이라니 대단하군! 이제부터 위험한 던전과 파티 원정에도 나설 수 있게 되었네. 본격적인 원정 전에 몬스터 20마리를 더 소탕하고 오면 군자금 5,000골드를 지원해 주겠네.”',
+        progress: '“몬스터 20마리를 처치하고 돌아오게. 사냥한 전리품은 옆집 상인에게 팔아 총기를 업그레이드하는 것도 잊지 말고!”',
+        done: '“고생 많았네! 약속한 군자금 5,000골드일세. 동료들과 파티를 꾸려 구리골렘 던전에도 도전해 보게나.”',
+        rewardTxt: '🪙 5,000G',
+        give: () => { save.coins += 5000; }
+      },
+      {
+        step: 3, title: '4단계 · 무기 강화의 길 (Lv.40 제한)', reqLv: 40, kind: 'enhance', target: 1,
+        desc: 'Lv.40 이상에서 상점 [⚒️ 강화] 탭으로 무기를 1회 강화한 뒤 보고하세요.',
+        intro: '“놀랍구먼, Lv.40의 경지에 오르다니! 이제 상점의 [⚒️ 강화] 기능이 열렸을 걸세. 다이아 1개로 자네의 애착 무기를 직접 강화해 보고 내게 보여주게. 성공하든 실패하든 도전 자체를 인정해 다이아 3개를 돌려주겠네!”',
+        progress: '“아직 무기를 강화해 보지 않았구먼. 상점의 [⚒️ 강화] 탭에서 다이아로 1회 강화에 도전한 뒤 다시 말을 걸어주게.”',
+        done: '“오오, 무기에서 심상치 않은 기운이 흐르는군! 강화의 감을 익혔으니 여기 💎 다이아 3개를 더 챙겨주겠네.”',
+        rewardTxt: '💎 다이아 3개',
+        give: () => { save.diamonds += 3; }
+      },
+      {
+        step: 4, title: '5단계 · 천공 신전의 시련 (Lv.65 제한)', reqLv: 65, kind: 'kill_angel', target: 10,
+        desc: 'Lv.65 천사 사냥터에서 천사 10마리를 처치하고 촌장에게 보고하세요.',
+        intro: '“하늘 너머 Lv.65 천사 사냥터의 문이 열렸다는 소식을 들었네. 타락해 폭주한 천사들이 지상을 위협하고 있어. 천사 10마리를 진정시키고 돌아오면 100만 골드와 다이아 3개를 사례하겠네!”',
+        progress: '“천사 사냥터의 녀석들은 꽤나 거셀 걸세. 천사 10마리를 제압하고 무사히 돌아와 주게나.”',
+        done: '“하늘의 폭주를 잠재워 주었군! 정말 고맙네. 약속대로 100만 골드와 다이아 3개를 받게나.”',
+        rewardTxt: '🪙 100만G · 💎 다이아 3개',
+        give: () => { save.coins += 1000000; save.diamonds += 3; }
+      },
+      {
+        step: 5, title: '6단계 · 마계의 문과 거대 가고일 (Lv.70 제한)', reqLv: 70, kind: 'gargoyle_clear', target: 1,
+        desc: 'Lv.70 악마 사냥터에서 악마 44마리를 처치해 마계의 문을 열고 거대 가고일을 격파하세요.',
+        intro: '“불길한 예언이 현실이 되고 있네… Lv.70 악마 사냥터에서 악마 44마리가 쓰러지면 마계의 문이 강제로 열리며 ‘거대 가고일’이 깨어난다고 하더군. 부디 거대 가고일을 쓰러뜨리고 돌아와 주게! 이기면 전설의 악마 목걸이도 손에 넣을 수 있을 걸세.”',
+        progress: '“악마 사냥터에서 악마 44마리를 처치하면 자동으로 거대 가고일과 대결하게 되네. 쓰러지더라도 월드맵에서 언제든 재도전할 수 있으니 포기하지 말게!”',
+        done: '“세상에… 거대 가고일을 물리치고 마계의 길을 열다니! 자네는 이제 전설이야. 마계에선 악마의 저주로 공·체가 반토막 나고 운석까지 떨어지니 늘 조심하게나!”',
+        rewardTxt: '🪙 500만G · 💎 다이아 5개',
+        give: () => { save.coins += 5000000; save.diamonds += 5; }
+      },
+      {
+        step: 6, title: '7단계 · 최종 토벌: 검은 용 (Lv.85 제한)', reqLv: 85, kind: 'kill_black_dragon', target: 5,
+        desc: 'Lv.85 일반 스테이지 [검은 용 사냥터]에서 검은 용 5마리를 처치하고 보고하세요.',
+        intro: '“마계의 시련까지 견뎌내고 Lv.85에 도달했구먼! 드디어 검은 용 사냥터가 열렸네. 어둠을 삼킨 검은 용 5마리를 토벌하고 돌아오면 마을 최고의 포상금 3,000만 골드와 다이아 10개를 수여하겠네!”',
+        progress: '“검은 용 사냥터는 일반 지역이라 마계의 저주는 없지만 녀석들 자체가 어마어마하게 강하네. 5마리를 쓰러뜨리고 돌아오게!”',
+        done: '“검은 용까지 정복하다니… 이제 이 세계에 자네를 막을 적은 없네! 진심으로 축하하네, 영웅이여!”',
+        rewardTxt: '🪙 3,000만G · 💎 다이아 10개',
+        give: () => { save.coins += 30000000; save.diamonds += 10; }
+      }
+    ];
+
+    // ⚒️ 마을 대장장이 제작 도감 (7종)
+    const BLACKSMITH_RECIPES = [
+      {
+        id: 'immortal_elixir', name: '불멸의 약', icon: '🧪', consumable: true,
+        desc: '[C] 사용 시 3초 무적 · 재사용 쿨타임 1분',
+        gold: 0, mats: { dragon_heart: 30 }
+      },
+      {
+        id: 'beetle_armor', name: '딱정벌레 갑옷', icon: '🪲', kind: 'armor', targetId: 'beetle_armor',
+        desc: '방어력 78% · 최대 HP +7,800 (최강 갑옷)',
+        gold: 0, mats: { beetle_horn: 3, beetle_shell: 30, lady_wing: 2 }
+      },
+      {
+        id: 'lava_sword', name: '용암 검 (도끼 1티어)', icon: '🔥', kind: 'axe', targetId: 'lava_sword',
+        desc: '화염 폭발 효과 · 벌목력 380 · 목재 24배!',
+        gold: 0, mats: { lava_shard: 50, lava_heart: 3 }
+      },
+      {
+        id: 'deer_armor', name: '사슴 갑옷', icon: '🦌', kind: 'armor', targetId: 'deer_armor',
+        desc: '방어력 63% · 최대 HP +2,500',
+        gold: 0, mats: { deer_hide: 30, deer_antler: 2, elk_fur: 5 }
+      },
+      {
+        id: 'golden_revolver', name: '황금 리볼버', icon: '👑', kind: 'gun', targetId: 'golden_revolver',
+        desc: '단발 29,000 · 치명타 75% · 7관통 전설 리볼버!',
+        gold: 100000000, mats: { outlaw_revolver: 30, lady_wing: 1, dino_fossil: 10, beetle_shell: 20, outlaw_badge: 20 }
+      },
+      {
+        id: 'eraser_shield', name: '지우개 방패', icon: '🛡️', kind: 'shield',
+        desc: '장착 시 우클릭 방어: 3초간 피해 50% 감소 (쿨 10초)',
+        gold: 0, mats: { eraser_crumb: 10, eraser_pro: 5, deer_antler: 1 }
+      },
+      {
+        id: 'gator_necklace', name: '악어 목걸이', icon: '🐊', kind: 'necklace',
+        desc: '장착 시 모든 골드 수입 +10%!',
+        gold: 0, mats: { gator_skin: 10, gator_tooth: 20 }
+      }
+    ];
 
     // 🏗️ 기지 건축 파츠 (부수지 않는 한 통과 불가 · 지하 땅꿀 건축 & 지뢰 포함)
     const TILE = 64;
@@ -1170,14 +1406,22 @@
       beetle_shell:    { id: 'beetle_shell',    name: '황금 갑각 조각',    icon: '🛡️', price: 540000,  zone: '딱정벌레 사냥터' },
       outlaw_badge:    { id: 'outlaw_badge',    name: '무법자 보안관 배지',icon: '🤠', price: 680000,  zone: '서부 무법자 사냥터' },
       outlaw_revolver: { id: 'outlaw_revolver', name: '낡은 황금 리볼버',  icon: '🔫', price: 1300000, zone: '서부 무법자 사냥터' },
-      golem_core:      { id: 'golem_core',      name: '고대 바위 핵심',    icon: '🗿', price: 1650000, zone: '골렘 사냥터' },
-      golem_gem:       { id: 'golem_gem',       name: '룬 마력 거석',      icon: '🔮', price: 3200000, zone: '골렘 사냥터' }
+      golem_core:      { id: 'golem_core',      name: '고대 바위 핵심',    icon: '🗿', price: 1650000,  zone: '골렘 사냥터' },
+      golem_gem:       { id: 'golem_gem',       name: '룬 마력 거석',      icon: '🔮', price: 3200000,  zone: '골렘 사냥터' },
+      angel_feather:   { id: 'angel_feather',   name: '순백 천사 깃털',    icon: '🪽', price: 2400000,  zone: '천사 사냥터' },
+      angel_halo:      { id: 'angel_halo',      name: '황금 천사 고리',    icon: '😇', price: 4800000,  zone: '천사 사냥터' },
+      demon_horn:      { id: 'demon_horn',      name: '붉은 악마의 뿔',    icon: '😈', price: 4200000,  zone: '악마 사냥터' },
+      demon_essence:   { id: 'demon_essence',   name: '심연 마력 정수',    icon: '🩸', price: 8200000,  zone: '악마 사냥터' },
+      blue_flame:      { id: 'blue_flame',      name: '푸른 지옥불 조각',  icon: '🔷', price: 9500000,  zone: '푸른 악마 사냥터' },
+      gargoyle_wing:   { id: 'gargoyle_wing',   name: '석조 가고일 날개',  icon: '🦇', price: 14500000, zone: '가고일 사냥터' },
+      chaos_crystal:   { id: 'chaos_crystal',   name: '혼란의 왜곡 결정',  icon: '🌀', price: 22000000, zone: '악마좀비 사냥터' },
+      black_scale:     { id: 'black_scale',     name: '검은 용의 역린',    icon: '🖤', price: 35000000, zone: '검은 용 사냥터' }
     };
 
     const ZONES = {
       town: {
-        id: 'town', name: '🏘️ 시작의 마을 (공식서버)', short: '🏘️ 시작의 마을', reqLv: 1, safe: true, pvp: false, worldW: 1650,
-        desc: '안전 지대 · 왼쪽 [🔥 자유 PVP 야생] · 중앙 상인/총포상 · 오른쪽 사냥터 출구',
+        id: 'town', name: '🏘️ 시작의 마을 (공식서버)', short: '🏘️ 시작의 마을', reqLv: 1, safe: true, pvp: false, worldW: 2450,
+        desc: '안전 지대 · 촌장(퀘스트) · 사냥품 상인 · 대장장이(제작) · 총포상 · 좌측 야생 / 우측 사냥터',
         sky: ['#38bdf8', '#bae6fd', '#fef9c3'], ground: ['#64748b', '#334155'], maxEnemies: 0
       },
       wild: {
@@ -1330,6 +1574,74 @@
           { type: 'golem', variant: 2, name: '태고의 타이탄', w: 128, h: 138, hp: 14500000, dmg: 4900, spd: 130, xp: 105000000, loot: 'golem_gem',  coinDrop: 2000000 }
         ]
       },
+      angel: {
+        id: 'angel', name: '🪽 Lv.65 천사 사냥터', short: '🪽 천사 사냥터', reqLv: 65, safe: false, pvp: false, worldW: 4300,
+        desc: '천공의 황금 신전 · 빛의 날개를 펼친 수호 천사 군단 (Lv.65 해금)',
+        sky: ['#1e3a8a', '#60a5fa', '#fef9c3'], ground: ['#fef3c7', '#b45309'], maxEnemies: 10,
+        mobs: [
+          { type: 'angel', variant: 0, name: '하급 천사',   w: 64, h: 78, hp: 5600000,  dmg: 3200, spd: 205, xp: 34000000,  loot: 'angel_feather', coinDrop: 620000, hop: true },
+          { type: 'angel', variant: 1, name: '심판 천사',   w: 76, h: 88, hp: 9800000,  dmg: 4200, spd: 215, xp: 64000000,  loot: 'angel_halo',    coinDrop: 1250000, hop: true },
+          { type: 'angel', variant: 2, name: '타락 대천사', w: 96, h: 108,hp: 18500000, dmg: 5400, spd: 200, xp: 130000000, loot: 'angel_halo',    coinDrop: 2600000, hop: true }
+        ]
+      },
+      demon: {
+        id: 'demon', name: '😈 Lv.70 악마 사냥터', short: '😈 악마 사냥터', reqLv: 70, safe: false, pvp: false, worldW: 4400,
+        desc: '붉은 차원 균열 · 악마 44마리 처치 시 마계의 문이 열리며 거대 가고일 출현! (Lv.70 해금)',
+        sky: ['#1a040d', '#7f1d1d', '#991b1b'], ground: ['#450a0a', '#18181b'], maxEnemies: 10,
+        mobs: [
+          { type: 'demon', variant: 0, name: '붉은 임프악마', w: 64, h: 76, hp: 11500000, dmg: 4400, spd: 215, xp: 75000000,  loot: 'demon_horn',    coinDrop: 1400000 },
+          { type: 'demon', variant: 1, name: '심연 전투악마', w: 78, h: 90, hp: 20500000, dmg: 5800, spd: 225, xp: 145000000, loot: 'demon_essence', coinDrop: 2800000 },
+          { type: 'demon', variant: 2, name: '혈옥 대악마',   w: 98, h: 110,hp: 38000000, dmg: 7600, spd: 210, xp: 290000000, loot: 'demon_essence', coinDrop: 5600000 }
+        ]
+      },
+      d_gargoyle_gate: {
+        id: 'd_gargoyle_gate', isGateBoss: true, name: '🌋 마계의 문 · 거대 가고일', short: '🌋 거대 가고일', reqLv: 70, safe: false, pvp: false, worldW: 1750,
+        desc: '마계의 문 수호자! 격파 시 마계 개방 & 😈 악마 목걸이 획득 (패배 시 언제든 재도전)',
+        sky: ['#0f0318', '#581c87', '#991b1b'], ground: ['#3b0764', '#09090b'], maxEnemies: 0,
+        boss: { type: 'boss_gargoyle', name: '마계 수호자 · 거대 가고일', w: 162, h: 158, hp: 95000000, dmg: 5400, spd: 195, rangedCd: 1.55, pSpd: 560, pCol: '#c084fc', shots: 4, hop: true }
+      },
+      // ── 😈 마계 사냥터 3종 (거대 가고일 격파 해금 · 악마의 저주 -50% · 악마 운석 낙하) ──
+      blue_demon: {
+        id: 'blue_demon', isDemonRealm: true, name: '🔷 [마계] Lv.70 푸른 악마 사냥터', short: '🔷 푸른 악마', reqLv: 70, safe: false, pvp: false, worldW: 4400,
+        desc: '😈 마계: 공·체 50% 감소 & 악마 운석(피해 50%)! 냉염의 푸른 악마 군단',
+        sky: ['#020617', '#0c4a6e', '#1e1b4b'], ground: ['#075985', '#020617'], maxEnemies: 10,
+        mobs: [
+          { type: 'blue_demon', variant: 0, name: '냉염 임프',     w: 66, h: 78, hp: 14000000, dmg: 3800, spd: 215, xp: 160000000, loot: 'blue_flame', coinDrop: 3200000 },
+          { type: 'blue_demon', variant: 1, name: '푸른 지옥악마', w: 80, h: 92, hp: 25000000, dmg: 4900, spd: 225, xp: 310000000, loot: 'blue_flame', coinDrop: 6200000 },
+          { type: 'blue_demon', variant: 2, name: '심해 마계군주', w: 100,h: 112,hp: 46000000, dmg: 6400, spd: 210, xp: 620000000, loot: 'blue_flame', coinDrop: 12500000 }
+        ]
+      },
+      gargoyle_zone: {
+        id: 'gargoyle_zone', isDemonRealm: true, name: '🦇 [마계] Lv.75 가고일 사냥터', short: '🦇 가고일 사냥터', reqLv: 75, safe: false, pvp: false, worldW: 4500,
+        desc: '😈 마계: 공·체 50% 감소 & 악마 운석(피해 50%)! 핏빛 첨탑의 가고일 군단',
+        sky: ['#14051c', '#4c1d95', '#7f1d1d'], ground: ['#3f3f46', '#18181b'], maxEnemies: 10,
+        mobs: [
+          { type: 'gargoyle', variant: 0, name: '석조 가고일',   w: 76, h: 86, hp: 28000000, dmg: 5200, spd: 220, xp: 420000000,  loot: 'gargoyle_wing', coinDrop: 7200000, hop: true },
+          { type: 'gargoyle', variant: 1, name: '흑요석 가고일', w: 88, h: 98, hp: 50000000, dmg: 6800, spd: 230, xp: 820000000,  loot: 'gargoyle_wing', coinDrop: 14500000, hop: true },
+          { type: 'gargoyle', variant: 2, name: '혈월 대가고일', w: 108,h: 118,hp: 92000000, dmg: 8800, spd: 215, xp: 1650000000, loot: 'gargoyle_wing', coinDrop: 28000000, hop: true }
+        ]
+      },
+      demon_zombie: {
+        id: 'demon_zombie', isDemonRealm: true, name: '🧟 [마계] Lv.80 혼란의 왜곡 악마좀비', short: '🧟 왜곡 악마좀비', reqLv: 80, safe: false, pvp: false, worldW: 4600,
+        desc: '😈 마계: 공·체 50% 감소 & 악마 운석(피해 50%)! 차원이 뒤틀린 악마좀비 지대',
+        sky: ['#090418', '#3b0764', '#14532d'], ground: ['#365314', '#1e1b4b'], maxEnemies: 11,
+        mobs: [
+          { type: 'demon_zombie', variant: 0, name: '왜곡 악마좀비', w: 68, h: 82, hp: 58000000,  dmg: 7400,  spd: 210, xp: 1200000000, loot: 'chaos_crystal', coinDrop: 18000000 },
+          { type: 'demon_zombie', variant: 1, name: '혼란의 변이체', w: 84, h: 96, hp: 105000000, dmg: 9600,  spd: 230, xp: 2400000000, loot: 'chaos_crystal', coinDrop: 36000000 },
+          { type: 'demon_zombie', variant: 2, name: '심연 좀비군주', w: 106,h: 118,hp: 195000000, dmg: 12500, spd: 215, xp: 4800000000, loot: 'chaos_crystal', coinDrop: 72000000 }
+        ]
+      },
+      // ── 🖤 일반 Lv.85 스테이지 (마계 저주 없음!) ──
+      black_dragon: {
+        id: 'black_dragon', name: '🖤 Lv.85 검은 용 사냥터', short: '🖤 검은 용 사냥터', reqLv: 85, safe: false, pvp: false, worldW: 4700,
+        desc: '일반 Lv.85 최상위 스테이지 (저주 없음) · 칠흑의 암흑 드래곤 성채 (Lv.85 해금)',
+        sky: ['#020617', '#1e1b4b', '#450a0a'], ground: ['#18181b', '#09090b'], maxEnemies: 9,
+        mobs: [
+          { type: 'black_dragon', variant: 0, name: '어둠 비룡',       w: 106, h: 90,  hp: 140000000, dmg: 13500, spd: 220, xp: 3500000000,  loot: 'black_scale', coinDrop: 48000000, hop: true },
+          { type: 'black_dragon', variant: 1, name: '칠흑 파멸룡',     w: 128, h: 110, hp: 260000000, dmg: 17500, spd: 205, xp: 7200000000,  loot: 'black_scale', coinDrop: 96000000, hop: true },
+          { type: 'black_dragon', variant: 2, name: '절대 암흑 검은용',w: 158, h: 136, hp: 480000000, dmg: 23000, spd: 215, xp: 14500000000, loot: 'black_scale', coinDrop: 195000000, hop: true }
+        ]
+      },
       // ── ⚔️ 레이드 던전 5종 (난이도 상향 · 5분마다 1회 · 파티 총합 입장) ──
       d_copper: {
         id: 'd_copper', isDungeon: true, name: '🟫 Lv.10 구리골렘 던전', short: '🟫 구리골렘 던전', reqLv: 10, safe: false, pvp: false, worldW: 1600,
@@ -1362,15 +1674,18 @@
         boss: { type: 'boss_transcendent', name: '영검의 초월자 괴수', w: 176, h: 168, hp: 480000000, dmg: 8400, spd: 238, rangedCd: 1.05, pSpd: 620, pCol: '#e879f9', shots: 7, hop: true }
       }
     };
-    const ZONE_KEYS = ['town', 'wild', 'eraser', 'rabbit', 'deer', 'mushroom', 'alligator', 'ladybug', 'lavagolem', 'elk', 'dino', 'whale', 'dragon', 'beetle', 'outlaw', 'golem'];
+    const ZONE_KEYS = ['town', 'wild', 'eraser', 'rabbit', 'deer', 'mushroom', 'alligator', 'ladybug', 'lavagolem', 'elk', 'dino', 'whale', 'dragon', 'beetle', 'outlaw', 'golem', 'angel', 'demon', 'black_dragon'];
+    const DEMON_ZONE_KEYS = ['blue_demon', 'gargoyle_zone', 'demon_zombie'];
     const DUNGEON_KEYS = ['d_copper', 'd_diaore', 'd_diadragon', 'd_firedragon', 'd_transcendent'];
 
-    // 마을 NPC 위치
+    // 확장된 시작의 마을 NPC 위치 (2,450px)
     const TOWN_NPCS = [
-      { id: 'wild_portal', x: 115,  name: '🔥 자유 PVP 야생 이동', sub: 'PVP · 땅굴 · 기지 [F]', col: '#f43f5e' },
-      { id: 'merchant',    x: 560,  name: '💰 사냥품 상인',         sub: '전리품 매입 [F]',       col: '#10b981' },
-      { id: 'gunshop',     x: 1040, name: '🔫 총포상 & 갑옷점',     sub: '총기·갑옷·도끼 [F]',    col: '#f59e0b' },
-      { id: 'portal',      x: 1525, name: '🗺️ 사냥터 출구',         sub: '사냥터 이동 [F]',       col: '#38bdf8' }
+      { id: 'wild_portal', x: 120,  name: '🔥 자유 PVP 야생 이동', sub: 'PVP · 땅굴 · 기지 [F]', col: '#f43f5e' },
+      { id: 'chief',       x: 490,  name: '👴 마을 촌장',           sub: '튜토리얼/퀘스트 [F]',   col: '#eab308' },
+      { id: 'merchant',    x: 920,  name: '💰 사냥품 상인',         sub: '전리품 매입 [F]',       col: '#10b981' },
+      { id: 'blacksmith',  x: 1380, name: '⚒️ 마을 대장장이',       sub: '특수 아이템 제작 [F]',  col: '#ea580c' },
+      { id: 'gunshop',     x: 1860, name: '🔫 총포상 & 갑옷점',     sub: '총기·갑옷·도끼 [F]',    col: '#f59e0b' },
+      { id: 'portal',      x: 2320, name: '🗺️ 사냥터 출구',         sub: '사냥터 이동 [F]',       col: '#38bdf8' }
     ];
 
     // 갈수록 훨씬 어려워지는 고난이도 레벨업 XP 곡선!
@@ -1405,6 +1720,19 @@
         guildName: '',
         gunEnhance: {},
         lastDungeonAt: 0,
+        questStep: 0,
+        questActive: false,
+        questProg: 0,
+        enhanceCount: 0,
+        elixirs: 0,
+        ownedShield: false,
+        equippedShield: false,
+        ownedNecklace: false,
+        ownedDemonNecklace: false,
+        equippedNecklace: null,
+        demonKills: 0,
+        demonGateOpen: false,
+        demonRealmUnlocked: false,
         inventory: {},
         kills: 0
       };
@@ -1461,6 +1789,21 @@
         guildName: raw.guildName || '',
         gunEnhance: raw.gunEnhance && typeof raw.gunEnhance === 'object' ? raw.gunEnhance : {},
         lastDungeonAt: Math.max(0, Math.floor(Number(raw.lastDungeonAt) || 0)),
+        questStep: Math.max(0, Math.floor(Number(raw.questStep) || 0)),
+        questActive: !!raw.questActive,
+        questProg: Math.max(0, Math.floor(Number(raw.questProg) || 0)),
+        enhanceCount: Math.max(0, Math.floor(Number(raw.enhanceCount) || 0)),
+        elixirs: Math.max(0, Math.floor(Number(raw.elixirs) || 0)),
+        ownedShield: !!raw.ownedShield,
+        equippedShield: !!raw.ownedShield && !!raw.equippedShield,
+        ownedNecklace: !!raw.ownedNecklace,
+        ownedDemonNecklace: !!raw.ownedDemonNecklace,
+        equippedNecklace: raw.equippedNecklace === 'demon' && raw.ownedDemonNecklace
+          ? 'demon'
+          : ((raw.equippedNecklace === 'gator' || raw.equippedNecklace === true) && raw.ownedNecklace ? 'gator' : null),
+        demonKills: Math.max(0, Math.floor(Number(raw.demonKills) || 0)),
+        demonGateOpen: !!raw.demonGateOpen,
+        demonRealmUnlocked: !!raw.demonRealmUnlocked,
         inventory: raw.inventory && typeof raw.inventory === 'object' ? raw.inventory : {},
         kills: Math.max(0, Math.floor(Number(raw.kills) || 0))
       };
@@ -1715,6 +2058,14 @@
         } else if (kind === 'mythic') {
           playTone(1380, 320, 0.14, 'sawtooth', 0.11);
           playTone(760, 220, 0.12, 'triangle', 0.10);
+        } else if (kind === 'eb_beam') {
+          // 뷰뷰뷰뷰븅 연사 에너지 빔 사운드
+          playTone(1760, 340, 0.095, 'sine', 0.12);
+          playTone(980, 210, 0.085, 'triangle', 0.09);
+        } else if (kind === 'golden_rev') {
+          playNoise(0.24, 0.22, 1600);
+          playTone(210, 48, 0.18, 'sawtooth', 0.15);
+          playTone(1320, 880, 0.10, 'sine', 0.07);
         }
         else if (kind === 'rifle') { playNoise(0.30, 0.22, 1800); playTone(130, 32, 0.22, 'sawtooth', 0.16); setTimeout(() => playTone(920, 1340, 0.06, 'triangle', 0.06), 220); }
         else { playNoise(0.14, 0.15, 1900); playTone(220, 65, 0.10, 'square', 0.10); }
@@ -1799,20 +2150,38 @@
       aimAngle: 0, fireCd: 0, reloadTimer: 0, reloadDur: 1.1,
       recoil: 0, muzzleFlash: 0, meleeCd: 0, meleeAnim: 0,
       chatMsg: '', chatT: 0,
+      immortalTimer: 0, immortalCd: 0,
+      shieldTimer: 0, shieldCd: 0,
       scaleX: 1, scaleY: 1
     };
 
     const getGun = () => GUNS[save.equippedGun] || GUNS.basic_pistol;
     const getAxe = () => save.equippedAxe ? AXES[save.equippedAxe] : null;
     const getArmor = () => save.equippedArmor ? ARMORS[save.equippedArmor] : null;
-    const getPlayerMaxHp = () => maxHpFor(save.level) + (getArmor() ? getArmor().hp : 0);
+    const isDemonCursed = () => !!ZONES[currentZone]?.isDemonRealm;
+    const getPlayerMaxHp = () => {
+      let base = maxHpFor(save.level) + (getArmor() ? getArmor().hp : 0);
+      if (save.equippedNecklace === 'demon') base = Math.round(base * 1.20);
+      if (isDemonCursed()) base = Math.max(10, Math.round(base * 0.50));
+      return base;
+    };
     const isSameGuild = (op) => !!(save.guildId && op && op.guildId && save.guildId === op.guildId);
 
     // ⚒️ 무기 강화 계산 (Lv.40+ 해금 / 1강 성공마다 1.25배 / 확률 100%에서 단계×1% 차감, 최저 10%)
     const getGunEnhance = (id = save.equippedGun) => Math.max(0, Math.floor(Number(save.gunEnhance?.[id]) || 0));
     const getEnhanceMult = (id = save.equippedGun) => Math.pow(1.25, getGunEnhance(id));
     const getEnhanceChance = (id = save.equippedGun) => Math.max(10, 100 - getGunEnhance(id) * 1);
-    const getGunDmg = (id = save.equippedGun) => Math.round((GUNS[id] || GUNS.basic_pistol).dmg * lvAtkMult(save.level) * getEnhanceMult(id));
+    const getGunDmg = (id = save.equippedGun) => {
+      let d = (GUNS[id] || GUNS.basic_pistol).dmg * lvAtkMult(save.level) * getEnhanceMult(id);
+      if (isDemonCursed()) d *= 0.50;
+      return Math.max(1, Math.round(d));
+    };
+    const getGoldMult = () => save.equippedNecklace === 'demon' ? 1.20 : (save.equippedNecklace === 'gator' ? 1.10 : 1.0);
+    const getXpMult = () => save.equippedNecklace === 'demon' ? 1.20 : 1.0;
+    const applyGoldBonus = (amt) => Math.round(amt * getGoldMult());
+
+    // ☄️ 마계 악마 운석 배열
+    let demonMeteors = [], demonMeteorCd = 5.0;
 
     // ⏳ 던전 5분 쿨타임 제한
     const DUNGEON_CD_MS = 5 * 60 * 1000;
@@ -1889,7 +2258,12 @@
     function enterZone(zoneId, spawnX = null, fromPartyDungeon = false) {
       const z = ZONES[zoneId];
       if (!z) return;
-      if (z.isDungeon) {
+      if (z.isGateBoss) {
+        if (!save.demonGateOpen) { showToast('🔒 악마 사냥터에서 악마 44마리를 처치해야 마계의 문이 열립니다!'); SFX.empty(); return; }
+      } else if (z.isDemonRealm) {
+        if (!save.demonRealmUnlocked) { showToast('🔒 마계의 문에서 [거대 가고일]을 격파해야 마계에 들어갈 수 있습니다!'); SFX.empty(); return; }
+        if (save.level < z.reqLv) { showToast(`🔒 ${z.name}은(는) Lv.${z.reqLv}부터 입장할 수 있습니다!`); SFX.empty(); return; }
+      } else if (z.isDungeon) {
         if (save.level < 10) { showToast('🔒 던전은 개인 Lv.10 이상부터 입장할 수 있습니다!'); SFX.empty(); return; }
         const cdLeft = getDungeonCdLeft();
         if (cdLeft > 0) {
@@ -1910,26 +2284,27 @@
       currentZone = zoneId;
       worldW = z.worldW || 1650;
       enemies = []; bullets = []; beams = []; drops = []; shells = []; explosions = []; bossProjs = [];
+      demonMeteors = []; demonMeteorCd = 4.8;
       dungeonExitTimer = 0;
       buildMode = false;
       if (zoneId !== 'wild') axeMode = false;
       updateBuildBarUI();
 
-      player.x = spawnX !== null ? spawnX : (zoneId === 'town' ? 780 : 180);
+      player.x = spawnX !== null ? spawnX : (zoneId === 'town' ? 1140 : 180);
       player.y = GROUND_Y - player.h;
       player.vx = 0; player.vy = 0; player.invuln = 0.8;
       player.maxHp = getPlayerMaxHp();
-      if (z.safe) player.hp = player.maxHp;
+      player.hp = z.safe ? player.maxHp : Math.min(player.hp, player.maxHp);
       camX = Math.max(0, Math.min(worldW - W, player.x - W * 0.5));
       camY = 0;
 
-      if (z.isDungeon && z.boss) {
+      if ((z.isDungeon || z.isGateBoss) && z.boss) {
         const b = z.boss;
         enemies.push({
           ...b, x: worldW - 460, y: GROUND_Y - b.h, vx: 0, vy: 0,
           maxHp: b.hp, dir: -1, wanderT: 1.5, hopCd: 1.8, aggro: true,
-          atkCd: 0.9, rCd: b.rangedCd || 2.2, flash: 0, seed: 1,
-          isDungeonBoss: true, dungeonId: zoneId
+          atkCd: 0.9, rCd: b.rangedCd || 2.0, flash: 0, seed: 1,
+          isDungeonBoss: true, isGateBoss: !!z.isGateBoss, dungeonId: zoneId
         });
       } else if (zoneId === 'wild') {
         generateWildTrees();
@@ -1950,13 +2325,14 @@
       claimedDungeonAt = clearStamp;
       const z = ZONES[dungeonId];
       if (!z || !z.reward) return;
-      save.coins += z.reward.coins;
+      const earnCoins = applyGoldBonus(z.reward.coins);
+      save.coins += earnCoins;
       save.diamonds += z.reward.dia;
       gainXp(z.reward.xp, player.x + player.w * 0.5, player.y);
       SFX.levelup();
       showBanner(
         `🏆 ${z.short} 클리어!`,
-        `+${formatNum(z.reward.coins)}G · +${formatNum(z.reward.xp)} XP · 💎 다이아 +${z.reward.dia}`,
+        `+${formatNum(earnCoins)}G · +${formatNum(z.reward.xp)} XP · 💎 다이아 +${z.reward.dia}`,
         3.2
       );
       if (account.mode === 'online') sendChat(`🏆 ${account.nick}님이 [${z.short}] 보스를 처치했습니다!`, true);
@@ -2165,8 +2541,9 @@
             }
           }
         }
-        beams.push({ x1: mx, y1: my, x2: ex, y2: ey, col: g.accent || '#38bdf8', life: 0.30, maxLife: 0.30 });
-        spawnParticles(ex, ey, 14, '#7dd3fc', 260, 4.5, 160);
+        const bLife = g.rapidBeam ? 0.14 : 0.30;
+        beams.push({ x1: mx, y1: my, x2: ex, y2: ey, col: g.accent || '#38bdf8', rapid: !!g.rapidBeam, life: bLife, maxLife: bLife });
+        spawnParticles(ex, ey, g.rapidBeam ? 7 : 14, g.rapidBeam ? '#22d3ee' : '#7dd3fc', 260, g.rapidBeam ? 3.5 : 4.5, 160);
 
         const segDist = (px, py) => {
           const vx = ex - mx, vy = ey - my, l2 = vx * vx + vy * vy;
@@ -2203,13 +2580,13 @@
           dmg: getGunDmg(g.id),
           crit: g.crit, pierce: g.pierce, explosive: g.explosive || 0,
           hits: new Set(), fromPlayer: true,
-          col: g.id === 'mythic_rifle' ? '#fde047' : (g.id === 'energy_rifle' ? '#e879f9' : (g.id === 'energy_pistol' ? '#22d3ee' : (g.id === 'rpg' ? '#ef4444' : (g.id === 'sniper_rifle' ? '#34d399' : (g.id === 'bolt_rifle' ? '#fde047' : (g.id === 'adv_pistol' || g.id === 'k2_rifle' ? '#38bdf8' : '#fef08a')))))),
-          thick: g.id === 'mythic_rifle' ? 6.5 : (g.id === 'energy_rifle' ? 6 : (g.id === 'rpg' ? 7 : (g.id === 'sniper_rifle' || g.id === 'energy_pistol' ? 5 : (g.id === 'bolt_rifle' ? 4.5 : 3.2)))),
+          col: (g.id === 'mythic_rifle' || g.id === 'golden_revolver') ? '#fde047' : (g.id === 'energy_rifle' ? '#e879f9' : (g.id === 'energy_pistol' ? '#22d3ee' : (g.id === 'rpg' ? '#ef4444' : (g.id === 'sniper_rifle' ? '#34d399' : (g.id === 'bolt_rifle' ? '#fde047' : (g.id === 'adv_pistol' || g.id === 'k2_rifle' ? '#38bdf8' : '#fef08a')))))),
+          thick: g.id === 'mythic_rifle' ? 6.5 : (g.id === 'golden_revolver' ? 5.8 : (g.id === 'energy_rifle' ? 6 : (g.id === 'rpg' ? 7 : (g.id === 'sniper_rifle' || g.id === 'energy_pistol' ? 5 : (g.id === 'bolt_rifle' ? 4.5 : 3.2))))),
           life: g.id === 'sniper_rifle' ? 1.5 : 1.15
         });
       }
 
-      if (!['rpg', 'beam_rifle', 'mythic_rifle'].includes(g.id)) {
+      if (!['rpg', 'beam_rifle', 'mythic_rifle', 'energy_bayonet'].includes(g.id)) {
         shells.push({
           x: cx + Math.cos(ang) * 14, y: cy + Math.sin(ang) * 14 - 4,
           vx: -player.facing * (70 + Math.random() * 80), vy: -150 - Math.random() * 90,
@@ -2320,27 +2697,77 @@
       }
 
       if (ZONES[currentZone].safe) return;
-      player.meleeCd = 0.45; player.meleeAnim = 0.18;
+      const g = getGun();
+      const isEnergyBayonet = (!axeMode && g.id === 'energy_bayonet');
+      const isLavaAxe = (axeMode && axe && axe.fireEffect);
+
+      player.meleeCd = isEnergyBayonet ? 0.28 : 0.42;
+      player.meleeAnim = 0.20;
       SFX.chop();
-      spawnParticles(hitX, cy, 7, '#cbd5e1', 160, 4, 240);
-      const dmg = Math.round((axe ? axe.dmg * 0.9 : 14) * lvAtkMult(save.level));
+      if (isEnergyBayonet) {
+        SFX.shoot('eb_beam');
+        spawnParticles(hitX + player.facing * 18, cy, 18, '#22d3ee', 290, 5, 140);
+        spawnParticles(hitX + player.facing * 18, cy, 10, '#fde047', 220, 4, 140);
+      } else if (isLavaAxe) {
+        SFX.shoot('rpg');
+        spawnParticles(hitX, cy, 18, '#f97316', 280, 5.5, 220);
+        spawnParticles(hitX, cy, 10, '#fde047', 220, 4, 180);
+      } else {
+        spawnParticles(hitX, cy, 7, '#cbd5e1', 160, 4, 240);
+      }
+
+      const dmg = isEnergyBayonet
+        ? Math.round(getGunDmg('energy_bayonet') * (g.meleeMult || 3.0))
+        : Math.max(1, Math.round((axe ? axe.dmg * (isLavaAxe ? 1.45 : 0.9) : 14) * lvAtkMult(save.level) * (isDemonCursed() ? 0.5 : 1)));
+      const reachX = isEnergyBayonet ? 105 : (isLavaAxe ? 78 : 54);
+
       for (let i = enemies.length - 1; i >= 0; i--) {
         const e = enemies[i];
-        if (Math.abs((e.x + e.w * 0.5) - hitX) < 52 + e.w * 0.4 && Math.abs((e.y + e.h * 0.5) - cy) < 54 + e.h * 0.4) {
-          hitEnemy(e, dmg, false, player.facing * 260);
+        if (Math.abs((e.x + e.w * 0.5) - hitX) < reachX + e.w * 0.4 && Math.abs((e.y + e.h * 0.5) - cy) < 64 + e.h * 0.4) {
+          hitEnemy(e, dmg, isEnergyBayonet || isLavaAxe, player.facing * (isEnergyBayonet ? 380 : 260));
+          if (isLavaAxe && e.hp > 0) {
+            const burn = Math.round(dmg * 0.35);
+            e.hp -= burn;
+            floatText(e.x + e.w * 0.5, e.y - 26, `🔥 화염 -${formatNum(burn)}`, '#fb923c', 15);
+          }
           if (e.hp <= 0) killEnemy(i);
         }
       }
       if (currentZone === 'wild') {
         for (const op of Object.values(otherPlayers)) {
           if (isSameGuild(op)) continue;
-          if (Math.abs((op.x + 21) - hitX) < 54 && Math.abs((op.y + 28) - cy) < 56) {
-            const pDmg = Math.max(10, Math.round(dmg * 0.3));
+          if (Math.abs((op.x + 21) - hitX) < reachX && Math.abs((op.y + 28) - cy) < 62) {
+            const pDmg = Math.max(10, Math.round(dmg * (isEnergyBayonet ? 0.14 : 0.3)));
             sendPvpHit(op.key, pDmg, cx);
             floatText(op.x + 21, op.y - 12, `🔥 PVP -${pDmg}`, '#fda4af', 16);
           }
         }
       }
+    }
+
+    function useElixir() {
+      if (paused) return;
+      if ((save.elixirs || 0) <= 0) { showToast('🧪 불멸의 약이 없습니다! 마을 대장장이에게서 제작하세요.'); SFX.empty(); return; }
+      if (player.immortalCd > 0) { showToast(`⏳ 불멸의 약 재사용 대기 중! (${Math.ceil(player.immortalCd)}초 남음)`); SFX.empty(); return; }
+      save.elixirs--;
+      player.immortalTimer = 3.0;
+      player.immortalCd = 60.0;
+      SFX.levelup();
+      spawnParticles(player.x + player.w * 0.5, player.y + 25, 24, '#fde047', 280, 5, 120);
+      floatText(player.x + player.w * 0.5, player.y - 24, '🧪 불멸의 약! (3초 무적)', '#fef08a', 19);
+      writeSave(true); updateHUD();
+    }
+
+    function useEraserShield() {
+      if (paused) return;
+      if (!save.equippedShield) { showToast('🛡️ 지우개 방패를 대장장이에서 제작 후 장착하세요!'); SFX.empty(); return; }
+      if (player.shieldCd > 0) { showToast(`⏳ 지우개 방패 쿨타임 중! (${player.shieldCd.toFixed(1)}초)`); SFX.empty(); return; }
+      player.shieldTimer = 3.0;
+      player.shieldCd = 10.0;
+      SFX.build();
+      spawnParticles(player.x + player.w * 0.5, player.y + 28, 14, '#fda4af', 220, 4, 120);
+      floatText(player.x + player.w * 0.5, player.y - 22, '🛡️ 지우개 방패! (3초 피해 50% 감소)', '#7dd3fc', 17);
+      updateHUD();
     }
 
     function hitEnemy(e, rawDmg, isCrit, kbX) {
@@ -2359,9 +2786,47 @@
       floatText(e.x + e.w * 0.5, e.y - 8, isCrit ? `💥 ${formatNum(dmg)}!` : `${formatNum(dmg)}`, isCrit ? '#fde047' : '#ffffff', isCrit ? 20 : 16);
     }
 
+    function checkQuestKillProgress(mobType) {
+      if (!save.questActive) return;
+      const q = CHIEF_QUESTS[save.questStep || 0];
+      if (!q) return;
+      const hit =
+        (q.kind === 'kill_any') ||
+        (q.kind === 'kill_angel' && mobType === 'angel') ||
+        (q.kind === 'kill_black_dragon' && mobType === 'black_dragon');
+      if (hit && save.questProg < q.target) {
+        save.questProg++;
+        if (save.questProg === q.target) {
+          showToast(`📜 퀘스트 목표 달성! 시작의 마을 [👴 마을 촌장]에게 보상을 받으세요!`);
+        }
+      }
+    }
+
     function killEnemy(idx) {
       const e = enemies[idx];
       if (!e) return;
+      if (e.isGateBoss) {
+        enemies.splice(idx, 1);
+        save.kills++;
+        const firstClear = !save.demonRealmUnlocked;
+        save.demonRealmUnlocked = true;
+        save.ownedDemonNecklace = true;
+        save.equippedNecklace = 'demon';
+        if (save.questActive && CHIEF_QUESTS[save.questStep]?.kind === 'gargoyle_clear') save.questProg = 1;
+        player.maxHp = getPlayerMaxHp();
+        player.hp = player.maxHp;
+        spawnParticles(e.x + e.w * 0.5, e.y + e.h * 0.5, 48, '#c084fc', 380, 7, 300);
+        SFX.boom(); SFX.levelup();
+        showBanner(
+          '👑 거대 가고일 격파! 마계 개방!',
+          firstClear ? '😈 악마 목걸이 획득 & 장착 (체력/골드/경험치 +20%) · 마계 사냥터 해금!' : '거대 가고일을 다시 격파했습니다! 3초 후 마을로 귀환합니다.',
+          3.5
+        );
+        if (account.mode === 'online') sendChat(`🌋 ${account.nick}님이 거대 가고일을 쓰러뜨리고 마계의 문을 열었습니다!`, true);
+        dungeonExitTimer = 3.0;
+        writeSave(true); updateHUD(); updateBossBar();
+        return;
+      }
       if (e.isDungeonBoss) {
         if (myPartyId && !isPartyHost()) { e.hp = 1; return; }
         enemies.splice(idx, 1);
@@ -2377,17 +2842,36 @@
       }
       enemies.splice(idx, 1);
       save.kills++;
+      checkQuestKillProgress(e.type);
+
       const cx = e.x + e.w * 0.5, cy = e.y + e.h * 0.5;
       spawnParticles(cx, cy, 16, '#fbbf24', 260, 5, 420);
       gainXp(e.xp, cx, e.y);
       drops.push({ kind: 'loot', itemId: e.loot, x: cx, y: cy - 8, vx: (Math.random() - 0.5) * 160, vy: -220 - Math.random() * 90, life: 16 });
       if (e.coinDrop > 0) drops.push({ kind: 'coin', val: e.coinDrop, x: cx + 10, y: cy - 8, vx: (Math.random() - 0.5) * 180, vy: -240 - Math.random() * 80, life: 16 });
+
+      // 🌋 악마 44마리 처치 시 마계의 문 자동 개방 → 거대 가고일 대결 자동 시작!
+      if (e.type === 'demon' && currentZone === 'demon') {
+        save.demonKills = (save.demonKills || 0) + 1;
+        if (!save.demonGateOpen) {
+          if (save.demonKills >= 44) {
+            save.demonGateOpen = true;
+            writeSave(true);
+            SFX.boom(); addShake(18);
+            showBanner('🌋 마계의 문이 갑자기 개방되었습니다!', '악마 44마리 처치! 거대 가고일과의 대결이 시작됩니다!', 3.2);
+            setTimeout(() => { if (currentZone === 'demon') enterZone('d_gargoyle_gate', 200); }, 1100);
+          } else {
+            floatText(cx, cy - 38, `🌋 마계의 문 봉인 ${save.demonKills} / 44`, '#f43f5e', 14);
+          }
+        }
+      }
       writeSave(false); updateHUD();
     }
 
-    function gainXp(amount, fx, fy) {
+    function gainXp(rawAmount, fx, fy) {
+      const amount = Math.round(rawAmount * getXpMult());
       save.xp += amount;
-      floatText(fx, fy - 24, `+${formatNum(amount)} XP`, '#38bdf8', 14);
+      floatText(fx, fy - 24, `+${formatNum(amount)} XP`, save.equippedNecklace === 'demon' ? '#e879f9' : '#38bdf8', 14);
       let leveled = false;
       while (save.xp >= xpNeededFor(save.level)) {
         save.xp -= xpNeededFor(save.level);
@@ -2413,8 +2897,11 @@
           50: '🎉 [🐉 용 사냥터] · [✨ 빛나는 다이아 용 던전]이 해금되었습니다!',
           55: '🎉 [🪲 Lv.55 딱정벌레 사냥터]가 해금되었습니다!',
           60: '🎉 [🤠 Lv.60 서부 무법자 사냥터]가 해금되었습니다!',
-          65: '🎉 [🗿 Lv.65 골렘 사냥터]가 해금되었습니다!',
-          70: '🎉 [🔥 Lv.70 전설의 파이어 드래곤 던전]이 해금되었습니다!',
+          65: '🎉 [🗿 골렘 · 🪽 천사 사냥터]와 [촌장 5단계 퀘스트]가 해금되었습니다!',
+          70: '🎉 [😈 악마 사냥터 · 🔥 파이어 드래곤 던전]이 해금되었습니다!',
+          75: '🎉 [🦇 마계 Lv.75 가고일 사냥터] 레벨 조건 달성!',
+          80: '🎉 [🧟 마계 Lv.80 혼란의 왜곡 악마좀비] 레벨 조건 달성!',
+          85: '🎉 [🖤 일반 Lv.85 검은 용 사냥터]가 해금되었습니다!',
           100: '🎉 [⚔️ Lv.100 영검의 초월자 괴수 던전]이 해금되었습니다!'
         };
         const unlockMsg = unlocks[save.level] || `최대 HP ${player.maxHp} · 총기 공격력 상승!`;
@@ -2425,10 +2912,15 @@
       }
     }
 
-    function damagePlayer(rawDmg, fromX, attackerName = '', attackerKey = '') {
+    function damagePlayer(rawDmg, fromX, attackerName = '', attackerKey = '', ignoreDef = false) {
       if (player.invuln > 0 || ZONES[currentZone].safe) return;
+      if (player.immortalTimer > 0) {
+        floatText(player.x + player.w * 0.5, player.y - 16, '✨ 무적!', '#fef08a', 16);
+        return;
+      }
       const arm = getArmor();
-      const dmg = Math.max(1, Math.round(rawDmg * (1 - (arm ? arm.def : 0))));
+      let dmg = ignoreDef ? Math.max(1, Math.round(rawDmg)) : Math.max(1, Math.round(rawDmg * (1 - (arm ? arm.def : 0))));
+      if (!ignoreDef && player.shieldTimer > 0) dmg = Math.max(1, Math.round(dmg * 0.5));
       player.hp = Math.max(0, player.hp - dmg);
       player.invuln = attackerName ? 0.25 : 0.72;
       player.vx = Math.sign((player.x + player.w * 0.5) - fromX || 1) * 230;
@@ -2441,7 +2933,7 @@
           if (account.mode === 'online') sendChat(`🔥 [PVP] ${attackerName}님이 ${account.nick}님을 처치해 💎 다이아 1개를 획득했습니다!`, true);
         }
         showToast('💀 쓰러졌습니다! 시작의 마을에서 체력을 회복합니다.');
-        enterZone('town', 780);
+        enterZone('town', 1140);
       }
       updateHUD();
     }
@@ -2473,7 +2965,12 @@
       player.facing = Math.cos(player.aimAngle) >= 0 ? 1 : -1;
 
       player.invuln = Math.max(0, player.invuln - dt);
+      player.immortalTimer = Math.max(0, player.immortalTimer - dt);
+      player.immortalCd = Math.max(0, player.immortalCd - dt);
+      player.shieldTimer = Math.max(0, player.shieldTimer - dt);
+      player.shieldCd = Math.max(0, player.shieldCd - dt);
       player.fireCd = Math.max(0, player.fireCd - dt);
+      updateActiveItemBtns();
       player.meleeCd = Math.max(0, player.meleeCd - dt);
       player.meleeAnim = Math.max(0, player.meleeAnim - dt);
       player.recoil *= Math.pow(0.0005, dt);
@@ -2658,15 +3155,47 @@
         }
       }
 
-      // 던전 클리어 후 자동 마을 귀환
+      // 던전 / 거대 가고일 클리어 후 자동 마을 귀환
       if (dungeonExitTimer > 0) {
         dungeonExitTimer -= dt;
-        if (dungeonExitTimer <= 0 && ZONES[currentZone].isDungeon) enterZone('town', 780);
+        if (dungeonExitTimer <= 0 && (ZONES[currentZone].isDungeon || ZONES[currentZone].isGateBoss)) enterZone('town', 1140);
+      }
+
+      // ☄️ 마계 전투 중 악마 운석 낙하 (맞으면 최대 체력 50% 감소!)
+      if (isDemonCursed()) {
+        demonMeteorCd -= dt;
+        if (demonMeteorCd <= 0) {
+          demonMeteorCd = 4.6 + Math.random() * 3.6;
+          const tx = Math.max(80, Math.min(worldW - 80, cx + (Math.random() - 0.5) * 340));
+          demonMeteors.push({ x: tx - 140, y: -60, tx, ty: GROUND_Y, warn: 0.9, falling: false, life: 2.6 });
+          floatText(tx, GROUND_Y - 110, '☄️ 악마 운석 낙하!', '#f43f5e', 16);
+        }
+        for (let i = demonMeteors.length - 1; i >= 0; i--) {
+          const m = demonMeteors[i];
+          if (m.warn > 0) {
+            m.warn -= dt;
+            if (m.warn <= 0) m.falling = true;
+          } else {
+            m.x += 280 * dt;
+            m.y += 1240 * dt;
+            if (m.y >= m.ty) {
+              SFX.boom(); addShake(14);
+              explosions.push({ x: m.tx, y: GROUND_Y - 10, r: 95, life: 0.36, maxLife: 0.36 });
+              spawnParticles(m.tx, GROUND_Y - 10, 26, '#c084fc', 340, 6, 300);
+              spawnParticles(m.tx, GROUND_Y - 10, 16, '#f43f5e', 260, 5, 220);
+              if (Math.abs(cx - m.tx) <= 72 && (player.y + player.h) >= GROUND_Y - 95) {
+                const halfDmg = Math.max(1, Math.round(player.maxHp * 0.5));
+                damagePlayer(halfDmg, m.tx, '☄️ 악마 운석 (-50%)', '', true);
+              }
+              demonMeteors.splice(i, 1);
+            }
+          }
+        }
       }
 
       // 몬스터 리스폰 & AI
       if (!z.safe) {
-        if (!z.isDungeon && enemies.length < z.maxEnemies) {
+        if (!z.isDungeon && !z.isGateBoss && enemies.length < z.maxEnemies) {
           respawnTimer -= dt;
           if (respawnTimer <= 0) { spawnMobInZone(z); respawnTimer = 1.5; }
         }
@@ -2826,8 +3355,9 @@
         if (dist < 195) { d.x += (dx / (dist || 1)) * 540 * dt; d.y += (dy / (dist || 1)) * 540 * dt; }
         if (dist < 38) {
           if (d.kind === 'coin') {
-            save.coins += d.val; SFX.coin();
-            floatText(d.x, d.y - 10, `+${formatNum(d.val)}G`, '#fde047', 14);
+            const gain = applyGoldBonus(d.val);
+            save.coins += gain; SFX.coin();
+            floatText(d.x, d.y - 10, `+${formatNum(gain)}G`, '#fde047', 14);
           } else {
             const it = LOOT_ITEMS[d.itemId];
             save.inventory[d.itemId] = (save.inventory[d.itemId] || 0) + 1;
@@ -2921,6 +3451,23 @@
         ctx.beginPath(); ctx.arc(bp.x, bp.y, bp.r, 0, 6.28); ctx.fill(); ctx.stroke();
         ctx.restore();
       });
+      // ☄️ 마계 악마 운석 예고 & 낙하 렌더링
+      demonMeteors.forEach(m => {
+        ctx.save();
+        const pulse = 0.55 + 0.45 * Math.sin(worldTime * 18);
+        ctx.fillStyle = `rgba(244, 63, 94, ${0.22 + pulse * 0.25})`;
+        ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(m.tx, GROUND_Y + 2, 70, 14, 0, 0, 6.28); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(232, 121, 249, 0.55)'; ctx.setLineDash([7, 7]);
+        ctx.beginPath(); ctx.moveTo(m.tx - 140, 0); ctx.lineTo(m.tx, GROUND_Y); ctx.stroke();
+        ctx.setLineDash([]);
+        if (m.falling) {
+          ctx.fillStyle = '#581c87'; ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(m.x, m.y, 28, 0, 6.28); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(m.x + 6, m.y + 6, 12, 0, 6.28); ctx.fill();
+        }
+        ctx.restore();
+      });
 
       // 내 캐릭터
       drawMyPlayer();
@@ -2938,12 +3485,14 @@
       });
       beams.forEach(bm => {
         const a = Math.max(0, bm.life / bm.maxLife);
+        const sc = bm.rapid ? 0.56 : 1.0;
         ctx.save(); ctx.globalAlpha = a; ctx.lineCap = 'round';
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)'; ctx.lineWidth = 34 * a;
+        ctx.strokeStyle = bm.rapid ? 'rgba(34, 211, 238, 0.45)' : 'rgba(56, 189, 248, 0.45)';
+        ctx.lineWidth = 34 * sc * a;
         ctx.beginPath(); ctx.moveTo(bm.x1, bm.y1); ctx.lineTo(bm.x2, bm.y2); ctx.stroke();
-        ctx.strokeStyle = bm.col || '#38bdf8'; ctx.lineWidth = 17 * a; ctx.stroke();
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 7 * a; ctx.stroke();
-        ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.arc(bm.x2, bm.y2, 22 * a, 0, 6.28); ctx.fill();
+        ctx.strokeStyle = bm.col || '#38bdf8'; ctx.lineWidth = 17 * sc * a; ctx.stroke();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 7 * sc * a; ctx.stroke();
+        ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.arc(bm.x2, bm.y2, 22 * sc * a, 0, 6.28); ctx.fill();
         ctx.restore();
       });
       explosions.forEach(ex => {
@@ -3150,6 +3699,35 @@
             const cx = ((i * 220 - camX * 0.55) % (W + 120) + (W + 120)) % (W + 120) - 60;
             ctx.fillRect(cx - 6, GROUND_Y - 62, 12, 62); ctx.fillRect(cx - 18, GROUND_Y - 42, 12, 8); ctx.fillRect(cx + 6, GROUND_Y - 36, 12, 8);
           }
+        } else if (currentZone === 'angel') {
+          // 🪽 천공의 황금 신전
+          ctx.fillStyle = 'rgba(255,255,255,0.85)';
+          for (let i = 0; i < 6; i++) {
+            const px = ((i * 230 - camX * 0.32) % (W + 230) + (W + 230)) % (W + 230) - 80;
+            ctx.fillRect(px, GROUND_Y - 280, 34, 280);
+            ctx.fillStyle = '#fde047'; ctx.fillRect(px - 6, GROUND_Y - 288, 46, 12);
+            ctx.fillStyle = 'rgba(255,255,255,0.85)';
+          }
+        } else if (currentZone === 'demon' || currentZone === 'd_gargoyle_gate' || currentZone === 'blue_demon' || currentZone === 'gargoyle_zone' || currentZone === 'demon_zombie') {
+          // 😈 악마/마계 배경 + 중앙 거대 마계의 문
+          const ringCol = currentZone === 'blue_demon' ? '#38bdf8' : (currentZone === 'demon_zombie' ? '#4ade80' : '#c084fc');
+          ctx.strokeStyle = ringCol; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.arc(W * 0.5, 220, 110 + Math.sin(worldTime * 3) * 8, 0, 6.28); ctx.stroke();
+          ctx.fillStyle = 'rgba(15, 3, 24, 0.55)'; ctx.fill();
+          for (let i = 0; i < 6; i++) {
+            const sx = ((i * 230 - camX * 0.38) % (W + 230) + (W + 230)) % (W + 230) - 80;
+            ctx.fillStyle = '#18181b';
+            ctx.beginPath(); ctx.moveTo(sx - 45, GROUND_Y); ctx.lineTo(sx, 210 + (i % 2) * 55); ctx.lineTo(sx + 45, GROUND_Y); ctx.closePath(); ctx.fill();
+          }
+        } else if (currentZone === 'black_dragon') {
+          // 🖤 암흑 검은 용 성채
+          ctx.fillStyle = '#09090b';
+          for (let i = 0; i < 5; i++) {
+            const bx = ((i * 280 - camX * 0.32) % (W + 280) + (W + 280)) % (W + 280) - 100;
+            ctx.fillRect(bx, GROUND_Y - 260, 80, 260);
+            ctx.fillStyle = '#dc2626'; ctx.fillRect(bx + 32, GROUND_Y - 210, 16, 42);
+            ctx.fillStyle = '#09090b';
+          }
         } else if (currentZone === 'golem' || currentZone === 'd_copper' || currentZone === 'd_diaore' || currentZone === 'd_diadragon' || currentZone === 'd_transcendent') {
           const pillarCol = currentZone === 'd_copper' ? '#7c2d12' : (currentZone === 'd_diaore' || currentZone === 'd_diadragon' ? '#0284c7' : (currentZone === 'd_transcendent' ? '#581c87' : '#334155'));
           const glowCol = currentZone === 'd_transcendent' ? '#e879f9' : (currentZone === 'd_diadragon' || currentZone === 'd_diaore' ? '#7dd3fc' : '#f59e0b');
@@ -3171,9 +3749,11 @@
     }
 
     function drawTownBuildings() {
-      drawVillageHouse(450, 220, 155, '#92400e', '#059669', '💰 사냥품 매입소');
-      drawVillageHouse(930, 220, 165, '#475569', '#b45309', '🔫 총포상 & 도구점');
-      [280, 790, 1290].forEach(lx => {
+      drawVillageHouse(380,  220, 160, '#78350f', '#ca8a04', '👴 마을 촌장 관저');
+      drawVillageHouse(810,  220, 155, '#92400e', '#059669', '💰 사냥품 매입소');
+      drawVillageHouse(1270, 220, 168, '#3f3f46', '#dc2626', '⚒️ 마을 대장간');
+      drawVillageHouse(1750, 220, 165, '#475569', '#b45309', '🔫 총포상 & 갑옷점');
+      [260, 700, 1150, 1620, 2120].forEach(lx => {
         ctx.fillStyle = '#1e293b'; ctx.fillRect(lx - 4, GROUND_Y - 135, 8, 135);
         ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(lx, GROUND_Y - 140, 10, 0, 6.28); ctx.fill();
       });
@@ -3492,9 +4072,52 @@
         ctx.fillStyle = wc;
         ctx.beginPath(); ctx.moveTo(-dir * w * 0.46, -h * 0.52); ctx.lineTo(-dir * w * 0.78, -h * 0.82); ctx.lineTo(-dir * w * 0.74, -h * 0.24); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(dir * w * 0.28, -h * 0.56, 4.5, 0, 6.28); ctx.fill();
-      } else if (e.type === 'dragon' || e.type === 'boss_diadragon' || e.type === 'boss_firedragon') {
-        const drc = hitCol || (e.type === 'boss_diadragon' ? '#38bdf8' : (e.type === 'boss_firedragon' ? '#dc2626' : ['#b91c1c', '#1e1b4b', '#eab308'][e.variant || 0]));
-        const trim = e.type === 'boss_diadragon' ? '#e0f2fe' : '#fde047';
+      } else if (e.type === 'angel') {
+        // 🪽 천사 (순백 로브 · 빛나는 날개 · 황금 헤일로)
+        const flap = Math.sin(worldTime * 10 + (e.seed || 0)) * 10;
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.beginPath(); ctx.ellipse(-dir * w * 0.42, -h * 0.62 + flap, w * 0.38, h * 0.18, -dir * 0.35, 0, 6.28); ctx.fill();
+        ctx.fillStyle = hitCol || ['#f8fafc', '#fef9c3', '#e0f2fe'][e.variant || 0]; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(-w * 0.40, -h * 0.88, w * 0.80, h * 0.88, 12); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.ellipse(0, -h * 1.02, w * 0.30, 6, 0, 0, 6.28); ctx.stroke();
+        ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.arc(dir * 6 - 7, -h * 0.64, 3.5, 0, 6.28); ctx.arc(dir * 6 + 7, -h * 0.64, 3.5, 0, 6.28); ctx.fill();
+      } else if (e.type === 'demon' || e.type === 'blue_demon') {
+        // 😈 붉은 악마 / 🔷 푸른 악마
+        const isBlue = e.type === 'blue_demon';
+        const dc = hitCol || (isBlue ? ['#0284c7', '#1d4ed8', '#312e81'][e.variant || 0] : ['#991b1b', '#7f1d1d', '#450a0a'][e.variant || 0]);
+        ctx.fillStyle = isBlue ? '#1e3a8a' : '#450a0a';
+        ctx.beginPath(); ctx.moveTo(-dir * 8, -h * 0.56); ctx.lineTo(-dir * w * 0.72, -h * 0.96); ctx.lineTo(-dir * w * 0.42, -h * 0.32); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = dc; ctx.strokeStyle = isBlue ? '#38bdf8' : '#f43f5e'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.roundRect(-w * 0.42, -h * 0.88, w * 0.84, h * 0.88, 11); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = isBlue ? '#7dd3fc' : '#fde047';
+        ctx.beginPath(); ctx.moveTo(-10, -h * 0.88); ctx.lineTo(-22, -h * 1.16); ctx.lineTo(-3, -h * 0.88); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(10, -h * 0.88); ctx.lineTo(22, -h * 1.16); ctx.lineTo(3, -h * 0.88); ctx.fill();
+        ctx.fillStyle = isBlue ? '#e0f2fe' : '#fde047'; ctx.beginPath(); ctx.arc(dir * 6 - 7, -h * 0.62, 4, 0, 6.28); ctx.arc(dir * 6 + 7, -h * 0.62, 4, 0, 6.28); ctx.fill();
+      } else if (e.type === 'gargoyle' || e.type === 'boss_gargoyle') {
+        // 🦇 석조 가고일 / 🌋 거대 가고일 보스
+        const isBig = e.type === 'boss_gargoyle';
+        const flap = Math.sin(worldTime * 9 + (e.seed || 0)) * (isBig ? 20 : 12);
+        ctx.fillStyle = hitCol || (isBig ? '#3b0764' : ['#475569', '#27272a', '#581c87'][e.variant || 0]);
+        ctx.strokeStyle = isBig ? '#e879f9' : '#94a3b8'; ctx.lineWidth = isBig ? 4 : 2.6;
+        ctx.beginPath(); ctx.moveTo(-dir * 10, -h * 0.62); ctx.lineTo(-dir * w * 0.85, -h * 1.10 + flap); ctx.lineTo(-dir * w * 0.45, -h * 0.30); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(-w * 0.46, -h * 0.92, w * 0.92, h * 0.92, 13); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = isBig ? '#fde047' : '#cbd5e1';
+        ctx.beginPath(); ctx.moveTo(-14, -h * 0.92); ctx.lineTo(-28, -h * 1.24); ctx.lineTo(-4, -h * 0.92); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(14, -h * 0.92); ctx.lineTo(28, -h * 1.24); ctx.lineTo(4, -h * 0.92); ctx.fill();
+        ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(dir * 8 - 10, -h * 0.68, isBig ? 7 : 4.5, 0, 6.28); ctx.arc(dir * 8 + 10, -h * 0.68, isBig ? 7 : 4.5, 0, 6.28); ctx.fill();
+      } else if (e.type === 'demon_zombie') {
+        // 🧟 혼란의 왜곡 악마좀비 (글리치 오라)
+        const gx = Math.sin(worldTime * 30 + (e.seed || 0)) * 3;
+        ctx.fillStyle = hitCol || ['#365314', '#4c1d95', '#14532d'][e.variant || 0];
+        ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.roundRect(-w * 0.42 + gx, -h * 0.88, w * 0.84, h * 0.88, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath(); ctx.moveTo(-8, -h * 0.88); ctx.lineTo(-16, -h * 1.12); ctx.lineTo(-2, -h * 0.88); ctx.fill();
+        ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.arc(dir * 6 - 7, -h * 0.64, 4.2, 0, 6.28); ctx.arc(dir * 6 + 7, -h * 0.64, 4.2, 0, 6.28); ctx.fill();
+      } else if (e.type === 'dragon' || e.type === 'black_dragon' || e.type === 'boss_diadragon' || e.type === 'boss_firedragon') {
+        const drc = hitCol || (e.type === 'black_dragon' ? ['#18181b', '#09090b', '#27272a'][e.variant || 0] : (e.type === 'boss_diadragon' ? '#38bdf8' : (e.type === 'boss_firedragon' ? '#dc2626' : ['#b91c1c', '#1e1b4b', '#eab308'][e.variant || 0])));
+        const trim = e.type === 'black_dragon' ? '#ef4444' : (e.type === 'boss_diadragon' ? '#e0f2fe' : '#fde047');
         ctx.fillStyle = drc; ctx.strokeStyle = trim; ctx.lineWidth = e.isDungeonBoss ? 4 : 2.8;
         const flap = Math.sin(worldTime * 11 + (e.seed || 0)) * 18;
         ctx.beginPath(); ctx.moveTo(-dir * 8, -h * 0.58); ctx.lineTo(-dir * w * 0.80, -h * 1.08 + flap); ctx.lineTo(-dir * w * 0.44, -h * 0.34); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -3553,10 +4176,20 @@
       ctx.save();
       ctx.scale(facing, 1);
       ctx.rotate(-0.45 + swingAmt * 1.5);
-      ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 1.6;
-      ctx.fillRect(-3, -34, 6, 40); ctx.strokeRect(-3, -34, 6, 40);
-      ctx.fillStyle = axe.col; ctx.strokeStyle = axe.edge; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(3, -34); ctx.lineTo(22, -40); ctx.quadraticCurveTo(28, -26, 20, -14); ctx.lineTo(3, -18); ctx.closePath(); ctx.fill(); ctx.stroke();
+      if (axe.id === 'lava_sword') {
+        // 🔥 용암 검 (도끼 1티어) 화염 대검 외형
+        ctx.fillStyle = '#292524'; ctx.fillRect(-4, -12, 8, 22);
+        ctx.fillStyle = '#f97316'; ctx.fillRect(-13, -14, 26, 6);
+        const lg = ctx.createLinearGradient(0, -64, 0, -14);
+        lg.addColorStop(0, '#fef08a'); lg.addColorStop(0.5, '#f97316'); lg.addColorStop(1, '#b91c1c');
+        ctx.fillStyle = lg; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-7, -14); ctx.lineTo(-9, -52); ctx.lineTo(0, -68); ctx.lineTo(9, -52); ctx.lineTo(7, -14); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else {
+        ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 1.6;
+        ctx.fillRect(-3, -34, 6, 40); ctx.strokeRect(-3, -34, 6, 40);
+        ctx.fillStyle = axe.col; ctx.strokeStyle = axe.edge; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(3, -34); ctx.lineTo(22, -40); ctx.quadraticCurveTo(28, -26, 20, -14); ctx.lineTo(3, -18); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
       ctx.restore();
     }
 
@@ -3567,7 +4200,18 @@
       ctx.translate(-recoilPx, 0);
       ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.8;
 
-      if (g.id === 'beam_rifle') {
+      if (g.id === 'energy_bayonet') {
+        // ⚔️ 에너지 총검 (미래형 총몸 + 앞쪽 발광 에너지 착검 칼날)
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(-14, -6, 64, 11); ctx.strokeRect(-14, -6, 64, 11);
+        ctx.fillStyle = '#22d3ee'; ctx.fillRect(4, -3, 40, 4);
+        ctx.fillStyle = '#cffafe'; ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(36, 4); ctx.lineTo(76, 3); ctx.lineTo(90, 7); ctx.lineTo(36, 11); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (g.id === 'golden_revolver') {
+        // 👑 황금 리볼버
+        ctx.fillStyle = '#78350f'; ctx.fillRect(-3, 2, 9, 13); ctx.strokeRect(-3, 2, 9, 13);
+        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#92400e'; ctx.fillRect(4, -6, 34, 8); ctx.strokeRect(4, -6, 34, 8);
+        ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(15, -1, 6, 0, 6.28); ctx.fill(); ctx.stroke();
+      } else if (g.id === 'beam_rifle') {
         // 💠 빔 라이플 외형 (대형 에너지 코일 캐논)
         ctx.fillStyle = '#0f172a'; ctx.fillRect(-16, -8, 42, 16); ctx.strokeRect(-16, -8, 42, 16);
         ctx.fillStyle = '#0284c7'; ctx.fillRect(26, -6, 48, 12); ctx.strokeRect(26, -6, 48, 12);
@@ -3662,10 +4306,28 @@
       grd.addColorStop(0, '#60a5fa'); grd.addColorStop(0.5, '#2563eb'); grd.addColorStop(1, '#1d4ed8');
       ctx.fillStyle = grd; ctx.strokeStyle = arm ? arm.trim : '#0c4a6e'; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.roundRect(-player.w * 0.5, -player.h, player.w, player.h, 10); ctx.fill(); ctx.stroke();
-      // 장착 갑옷 가슴판 렌더링
+      // 불멸의 약 무적 오라 & 지우개 방패 방어막
+      if (player.immortalTimer > 0) {
+        ctx.strokeStyle = '#fde047'; ctx.fillStyle = 'rgba(254, 240, 138, 0.22)'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(0, -player.h * 0.5, 44 + Math.sin(worldTime * 16) * 4, 0, 6.28); ctx.fill(); ctx.stroke();
+      }
+      if (player.shieldTimer > 0) {
+        ctx.fillStyle = 'rgba(253, 164, 175, 0.45)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.roundRect(player.facing * 24 - 9, -player.h - 4, 18, player.h + 8, 6); ctx.fill(); ctx.stroke();
+      }
+      // 장착 갑옷 가슴판 & 악어 목걸이 렌더링
       if (arm) {
         ctx.fillStyle = arm.col; ctx.strokeStyle = arm.trim; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.roundRect(-player.w * 0.5 - 1, -24, player.w + 2, 22, 6); ctx.fill(); ctx.stroke();
+      }
+      if (save.equippedNecklace === 'demon') {
+        ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.arc(0, -25, 11, 0.2, Math.PI - 0.2); ctx.stroke();
+        ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(0, -13, 4.5, 0, 6.28); ctx.fill();
+      } else if (save.equippedNecklace === 'gator') {
+        ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(0, -25, 11, 0.2, Math.PI - 0.2); ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(-3, -15); ctx.lineTo(0, -9); ctx.lineTo(3, -15); ctx.fill();
       }
       ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.beginPath(); ctx.roundRect(-player.w * 0.5 + 4, -player.h + 4, player.w - 8, 9, 4); ctx.fill();
 
@@ -3752,39 +4414,66 @@
     function updateHUD() {
       const g = getGun(), axe = getAxe(), need = xpNeededFor(save.level);
       const totalLoot = Object.values(save.inventory).reduce((a, b) => a + b, 0);
-      document.getElementById('hud-zone').textContent = ZONES[currentZone].short;
-      document.getElementById('hud-pvp-badge').classList.toggle('show', currentZone === 'wild');
-      document.getElementById('hud-coin').textContent = formatNum(save.coins);
-      document.getElementById('hud-dia').textContent = formatNum(save.diamonds);
-      document.getElementById('hud-wood').textContent = formatNum(save.wood);
-      const gp = document.getElementById('hud-guild-pill');
-      gp.classList.toggle('show', !!save.guildName);
-      document.getElementById('hud-guild-name').textContent = save.guildName || '';
-      document.getElementById('hud-loot-cnt').textContent = totalLoot;
-      document.getElementById('hud-lv').textContent = `Lv.${save.level}`;
-      document.getElementById('hud-nick').textContent = account.nick;
-      document.getElementById('hud-hp-txt').textContent = `${Math.ceil(player.hp)} / ${player.maxHp}`;
-      document.getElementById('hp-fill').style.width = `${Math.max(0, (player.hp / player.maxHp) * 100)}%`;
-      document.getElementById('hud-xp-txt').textContent = `${formatNum(save.xp)} / ${formatNum(need)}`;
-      document.getElementById('xp-fill').style.width = `${Math.min(100, (save.xp / need) * 100)}%`;
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
 
+      setTxt('hud-zone', ZONES[currentZone].short);
+      document.getElementById('hud-pvp-badge')?.classList.toggle('show', currentZone === 'wild');
+      document.getElementById('hud-curse-badge')?.classList.toggle('show', isDemonCursed());
+      setTxt('hud-coin', formatNum(save.coins));
+      setTxt('hud-dia', formatNum(save.diamonds));
+      setTxt('hud-wood', formatNum(save.wood));
+      document.getElementById('hud-guild-pill')?.classList.toggle('show', !!save.guildName);
+      setTxt('hud-guild-name', save.guildName || '');
+      setTxt('hud-loot-cnt', totalLoot);
+      setTxt('hud-lv', `Lv.${save.level}`);
+      setTxt('hud-nick', account.nick);
+      setTxt('hud-hp-txt', `${Math.ceil(player.hp)} / ${player.maxHp}`);
+      const hpBar = document.getElementById('hp-fill');
+      if (hpBar) hpBar.style.width = `${Math.max(0, (player.hp / player.maxHp) * 100)}%`;
+      setTxt('hud-xp-txt', `${formatNum(save.xp)} / ${formatNum(need)}`);
+      const xpBar = document.getElementById('xp-fill');
+      if (xpBar) xpBar.style.width = `${Math.min(100, (save.xp / need) * 100)}%`;
+
+      const ammoBig = document.getElementById('hud-ammo-big');
       if (axeMode && axe) {
-        document.getElementById('hud-gun-name').textContent = `${axe.icon} ${axe.name} (벌목 x${axe.woodMult})`;
-        document.getElementById('hud-ammo-big').textContent = `🪵 ${save.wood}`;
-        document.getElementById('hud-ammo-big').style.color = '#fcd34d';
+        setTxt('hud-gun-name', `${axe.icon} ${axe.name} (벌목 x${axe.woodMult})`);
+        if (ammoBig) { ammoBig.textContent = `🪵 ${save.wood}`; ammoBig.style.color = '#fcd34d'; }
       } else {
         const enh = getGunEnhance(g.id);
-        document.getElementById('hud-gun-name').textContent = `${g.icon} ${g.name}${enh > 0 ? ` +${enh}` : ''} (ATK ${formatNum(getGunDmg(g.id))})`;
-        document.getElementById('hud-ammo-big').textContent = player.reloadTimer > 0 ? '장전 중...' : `${getCurMag()} / ${save.ammo}`;
-        document.getElementById('hud-ammo-big').style.color = getCurMag() === 0 ? '#fb7185' : '#ffffff';
+        setTxt('hud-gun-name', `${g.icon} ${g.name}${enh > 0 ? ` +${enh}` : ''} (ATK ${formatNum(getGunDmg(g.id))})`);
+        if (ammoBig) {
+          ammoBig.textContent = player.reloadTimer > 0 ? '장전 중...' : `${getCurMag()} / ${save.ammo}`;
+          ammoBig.style.color = getCurMag() === 0 ? '#fb7185' : '#ffffff';
+        }
       }
+      if (typeof updateActiveItemBtns === 'function') updateActiveItemBtns();
       updateServerPill();
+    }
+
+    function updateActiveItemBtns() {
+      const eb = document.getElementById('btn-elixir'), el = document.getElementById('hud-elixir-lbl');
+      if (eb && el) {
+        eb.classList.toggle('cd-on', player.immortalCd > 0);
+        eb.classList.toggle('active', player.immortalTimer > 0);
+        el.textContent = player.immortalTimer > 0
+          ? `무적 ${player.immortalTimer.toFixed(1)}s`
+          : (player.immortalCd > 0 ? `${Math.ceil(player.immortalCd)}초` : `약 ${save.elixirs || 0} [C]`);
+      }
+      const sb = document.getElementById('btn-shield'), sl = document.getElementById('hud-shield-lbl');
+      if (sb && sl) {
+        sb.classList.toggle('cd-on', player.shieldCd > 0);
+        sb.classList.toggle('active', player.shieldTimer > 0);
+        sl.textContent = !save.equippedShield
+          ? '방패 없음'
+          : (player.shieldTimer > 0 ? `방어 ${player.shieldTimer.toFixed(1)}s` : (player.shieldCd > 0 ? `${player.shieldCd.toFixed(1)}s` : '방패 [우]'));
+      }
     }
 
     function updateBossBar() {
       const wrap = document.getElementById('boss-hp-wrap');
       if (!wrap) return;
-      const boss = ZONES[currentZone]?.isDungeon ? enemies.find(e => e.isDungeonBoss && e.hp > 0) : null;
+      const zCur = ZONES[currentZone];
+      const boss = (zCur?.isDungeon || zCur?.isGateBoss) ? enemies.find(e => e.isDungeonBoss && e.hp > 0) : null;
       if (!boss) { wrap.classList.remove('show'); return; }
       wrap.classList.add('show');
       const enraged = (boss.hp / boss.maxHp) <= 0.5;
@@ -3822,12 +4511,12 @@
           <div class="g-stat" style="color:#cbd5e1; flex:1;">${g.desc}</div>
           ${eq ? `<button class="nav-btn accent" style="width:100%;" disabled>✓ 장착 중</button>`
             : owned ? `<button class="nav-btn blue" style="width:100%;" data-geq="${id}">장착하기</button>`
-            : g.craftOnly ? `<button class="nav-btn" style="width:100%; border-color:#f43f5e; color:#fda4af;" data-gocraft="1">✨ 전리품 합체 제작</button>`
+            : g.craftOnly ? `<button class="nav-btn" style="width:100%; border-color:#f43f5e; color:#fda4af;" data-gocraft="${g.craftBy || 'merchant'}">${g.craftBy === 'blacksmith' ? '⚒️ 대장장이 제작' : '✨ 전리품 합체 제작'}</button>`
             : `<button class="nav-btn accent" style="width:100%;" data-gbuy="${id}">🪙 ${formatNum(g.price)}G 구매</button>`}
         </div>`;
       }).join('');
       grid.querySelectorAll('[data-geq]').forEach(b => b.onclick = () => { equipGun(b.dataset.geq); openGunShop(); });
-      grid.querySelectorAll('[data-gocraft]').forEach(b => b.onclick = () => openMerchant());
+      grid.querySelectorAll('[data-gocraft]').forEach(b => b.onclick = () => b.dataset.gocraft === 'blacksmith' ? openBlacksmith() : openMerchant());
       grid.querySelectorAll('[data-gbuy]').forEach(b => b.onclick = () => {
         const g = GUNS[b.dataset.gbuy];
         if (!g || g.craftOnly) return;
@@ -3848,12 +4537,15 @@
           <div class="g-stat" style="color:#cbd5e1; flex:1;">${a.desc}</div>
           ${eq ? `<button class="nav-btn accent" style="width:100%;" disabled>✓ 장착 중</button>`
             : owned ? `<button class="nav-btn blue" style="width:100%;" data-aeq="${id}">장착하기</button>`
+            : a.craftOnly ? `<button class="nav-btn" style="width:100%; border-color:#f97316; color:#fed7aa;" data-gosmith="1">⚒️ 대장장이 제작</button>`
             : `<button class="nav-btn accent" style="width:100%;" data-abuy="${id}">🪙 ${formatNum(a.price)}G 구매</button>`}
         </div>`;
       }).join('');
+      agrid.querySelectorAll('[data-gosmith]').forEach(b => b.onclick = () => openBlacksmith());
       agrid.querySelectorAll('[data-aeq]').forEach(b => b.onclick = () => { save.equippedAxe = b.dataset.aeq; SFX.chop(); writeSave(true); updateHUD(); openGunShop(); });
       agrid.querySelectorAll('[data-abuy]').forEach(b => b.onclick = () => {
         const a = AXES[b.dataset.abuy];
+        if (!a || a.craftOnly) return;
         if (save.coins < a.price) { showToast(`코인이 부족합니다! (${formatNum(a.price)}G 필요)`); SFX.empty(); return; }
         save.coins -= a.price; save.ownedAxes[a.id] = true; save.equippedAxe = a.id;
         SFX.levelup(); writeSave(true); updateHUD(); openGunShop();
@@ -3871,9 +4563,11 @@
           <div class="g-stat" style="color:#cbd5e1; flex:1;">${a.desc}</div>
           ${eq ? `<button class="nav-btn accent" style="width:100%;" disabled>✓ 착용 중</button>`
             : owned ? `<button class="nav-btn blue" style="width:100%;" data-armeq="${id}">착용하기</button>`
+            : a.craftOnly ? `<button class="nav-btn" style="width:100%; border-color:#f97316; color:#fed7aa;" data-gosmith="1">⚒️ 대장장이 제작</button>`
             : `<button class="nav-btn accent" style="width:100%;" data-armbuy="${id}">🪙 ${formatNum(a.price)}G 구매</button>`}
         </div>`;
       }).join('');
+      armGrid.querySelectorAll('[data-gosmith]').forEach(b => b.onclick = () => openBlacksmith());
       armGrid.querySelectorAll('[data-armeq]').forEach(b => b.onclick = () => {
         save.equippedArmor = b.dataset.armeq;
         player.maxHp = getPlayerMaxHp(); player.hp = Math.min(player.maxHp, player.hp + 100);
@@ -3932,6 +4626,11 @@
         doBtn.onclick = () => {
           if (save.diamonds < 1) { showToast('💎 다이아가 부족합니다! (PVP 처치 또는 던전 보상으로 획득)'); SFX.empty(); return; }
           save.diamonds -= 1;
+          save.enhanceCount = (save.enhanceCount || 0) + 1;
+          if (save.questActive && CHIEF_QUESTS[save.questStep]?.kind === 'enhance') {
+            save.questProg = Math.max(1, save.questProg || 0);
+            showToast('📜 무기 강화 퀘스트 완료! 시작의 마을 [👴 마을 촌장]에게 보상을 받으세요!');
+          }
           const ok = Math.random() * 100 < chance;
           if (ok) {
             save.gunEnhance[g.id] = enh + 1;
@@ -4305,7 +5004,7 @@
         list.querySelectorAll('[data-sell]').forEach(b => b.onclick = () => {
           const id = b.dataset.sell, qty = save.inventory[id] || 0;
           if (!inTown || qty <= 0) return;
-          const earn = LOOT_ITEMS[id].price * qty;
+          const earn = applyGoldBonus(LOOT_ITEMS[id].price * qty);
           save.coins += earn; delete save.inventory[id];
           SFX.coin(); writeSave(true); updateHUD(); openMerchant();
           showToast(`💵 ${LOOT_ITEMS[id].name} x${qty} 판매! (+${formatNum(earn)}G)`);
@@ -4315,20 +5014,347 @@
     }
     function idSafe(x) { return x; }
 
-    function openWorldMap() {
-      const box = document.getElementById('zone-list');
-      box.innerHTML = ZONE_KEYS.map(id => {
-        const z = ZONES[id], locked = save.level < z.reqLv, cur = currentZone === id;
-        return `<div class="zone-card ${cur ? 'current' : ''} ${locked ? 'locked' : ''}" style="${z.pvp ? 'border-color:#f43f5e;' : ''}">
-          <div>
-            <div style="font-size:15px; font-weight:900; color:${cur ? 'var(--gold-hi)' : (z.pvp ? '#fda4af' : '#fff')};">${z.name}</div>
-            <div style="font-size:12px; color:var(--muted); margin-top:2px;">${z.desc}</div>
+    // ── 👴 마을 촌장 리얼 대화 퀘스트 모달 (직접 찾아가 수락 & 보상 수령) ──
+    function isQuestGoalDone(q) {
+      if (!q || !save.questActive) return false;
+      if (save.level < q.reqLv) return false;
+      if (q.kind === 'gargoyle_clear') return !!save.demonRealmUnlocked || (save.questProg || 0) >= 1;
+      return (save.questProg || 0) >= q.target;
+    }
+
+    function openChiefModal() {
+      const dlg = document.getElementById('chief-dialog-wrap');
+      const box = document.getElementById('chief-quest-list');
+      if (!dlg || !box) return;
+      const step = save.questStep || 0;
+      const curQ = CHIEF_QUESTS[step] || null;
+      const atChief = currentZone === 'town' && Math.abs((player.x + player.w * 0.5) - 490) < 210;
+
+      if (!curQ) {
+        dlg.innerHTML = `<div class="chief-dialog">
+          <div class="chief-portrait">👴</div>
+          <div style="flex:1;">
+            <div style="font-weight:900; color:var(--gold-hi); font-size:15px;">마을 촌장</div>
+            <div class="chief-speech">“허허, 자네는 내가 내준 모든 시련을 끝까지 해냈구먼! 이제 검은 용과 마계, 던전까지 자유롭게 누비며 서버 최강의 전설을 써 내려가게나!”</div>
           </div>
-          <button class="nav-btn ${cur ? '' : (z.pvp ? 'danger' : 'accent')}" data-go="${id}" ${(locked || cur) ? 'disabled' : ''}>
-            ${cur ? '현재 위치' : (locked ? `🔒 Lv.${z.reqLv}` : '이동 ▶')}
-          </button>
+        </div>`;
+      } else {
+        const lvOk = save.level >= curQ.reqLv;
+        const doneGoal = isQuestGoalDone(curQ);
+        const speech = !lvOk
+          ? `“아직 다음 의뢰를 맡기엔 이르구먼! <b>Lv.${curQ.reqLv}</b>까지 실력을 키운 뒤 시작의 마을로 나를 찾아와 주게나.”`
+          : (!save.questActive ? curQ.intro : (doneGoal ? curQ.done : curQ.progress));
+        const progText = curQ.kind === 'gargoyle_clear'
+          ? (save.demonRealmUnlocked ? '거대 가고일 격파 완료!' : `악마 처치 ${Math.min(44, save.demonKills || 0)}/44 · 거대 가고일 미격파`)
+          : `진행도: ${Math.min(curQ.target, save.questProg || 0)} / ${curQ.target}`;
+
+        let btnHtml = '';
+        if (!atChief) {
+          btnHtml = `<div style="font-size:12px; color:#fda4af; font-weight:800;">📍 시작의 마을 왼쪽 [👴 마을 촌장] 앞으로 직접 가서 [F]로 대화해야 퀘스트를 받거나 보상을 수령할 수 있습니다!</div>`;
+        } else if (!lvOk) {
+          btnHtml = `<button class="nav-btn" disabled>🔒 Lv.${curQ.reqLv} 달성 필요 (현재 Lv.${save.level})</button>`;
+        } else if (!save.questActive) {
+          btnHtml = `<button class="nav-btn accent" id="btn-chief-accept">📜 퀘스트 수락하기 (${curQ.title})</button>`;
+        } else if (doneGoal) {
+          btnHtml = `<button class="nav-btn green" id="btn-chief-claim">🎁 촌장에게 보상 받기 (${curQ.rewardTxt})</button>`;
+        } else {
+          btnHtml = `<button class="nav-btn" disabled>진행 중 · ${progText}</button>`;
+        }
+
+        dlg.innerHTML = `<div class="chief-dialog">
+          <div class="chief-portrait">👴</div>
+          <div style="flex:1;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <span style="font-weight:900; color:var(--gold-hi); font-size:15px;">마을 촌장 · ${curQ.title}</span>
+              <span style="font-size:11.5px; color:#7dd3fc; font-weight:800;">보상: ${curQ.rewardTxt}</span>
+            </div>
+            <div class="chief-speech">${speech}</div>
+            <div style="font-size:12px; color:#cbd5e1; margin-bottom:9px;">🎯 목표: ${curQ.desc}${save.questActive ? ` <b style="color:#fde047;">(${progText})</b>` : ''}</div>
+            ${btnHtml}
+          </div>
+        </div>`;
+
+        const accBtn = document.getElementById('btn-chief-accept');
+        if (accBtn) {
+          accBtn.onclick = () => {
+            save.questActive = true;
+            save.questProg = (curQ.kind === 'gargoyle_clear' && save.demonRealmUnlocked) ? 1 : 0;
+            SFX.pickup(); writeSave(true); openChiefModal();
+            showToast(`📜 [${curQ.title}] 퀘스트를 수락했습니다!`);
+          };
+        }
+        const clmBtn = document.getElementById('btn-chief-claim');
+        if (clmBtn) {
+          clmBtn.onclick = () => {
+            if (!isQuestGoalDone(curQ)) return;
+            curQ.give();
+            save.questStep = step + 1;
+            save.questActive = false;
+            save.questProg = 0;
+            SFX.levelup(); writeSave(true); updateHUD(); openChiefModal();
+            showBanner(`🎉 ${curQ.title} 완료!`, `보상 ${curQ.rewardTxt} 수령 완료!`, 2.8);
+          };
+        }
+      }
+
+      box.innerHTML = CHIEF_QUESTS.map(q => {
+        const isDone = step > q.step, isCur = step === q.step;
+        return `<div class="quest-card ${isCur ? 'active' : ''} ${isDone ? 'done' : ''}">
+          <div>
+            <div style="font-size:13.5px; font-weight:900; color:${isDone ? '#6ee7b7' : (isCur ? 'var(--gold-hi)' : '#94a3b8')};">${q.title}</div>
+            <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">${q.desc} · 보상: <b>${q.rewardTxt}</b></div>
+          </div>
+          <span style="font-size:11.5px; font-weight:900; color:${isDone ? '#34d399' : (isCur ? '#fde047' : '#64748b')};">
+            ${isDone ? '✓ 완료' : (isCur ? (save.questActive ? '진행 중' : '수락 대기') : '잠김')}
+          </span>
         </div>`;
       }).join('');
+      openModal('modal-chief');
+    }
+
+    // ── ⚒️ 마을 대장장이 (보유 아이템 수량 선택 제작) ──
+    let smithDraft = {};
+    let smithUse1Eok = false;
+
+    function findMatchedSmithRecipe() {
+      const pickedKeys = Object.keys(smithDraft).filter(k => (smithDraft[k] || 0) > 0);
+      if (pickedKeys.length === 0) return null;
+      for (const r of BLACKSMITH_RECIPES) {
+        const reqKeys = Object.keys(r.mats);
+        if (pickedKeys.length !== reqKeys.length) continue;
+        if (!reqKeys.every(k => pickedKeys.includes(k))) continue;
+        const needGold = (r.gold || 0) > 0;
+        if (needGold !== smithUse1Eok) continue;
+
+        if (r.consumable) {
+          const k0 = reqKeys[0];
+          const mult = Math.floor(smithDraft[k0] / r.mats[k0]);
+          if (mult < 1) continue;
+          const exact = reqKeys.every(k => smithDraft[k] === r.mats[k] * mult);
+          if (exact) return { recipe: r, mult };
+        } else {
+          const exact = reqKeys.every(k => smithDraft[k] === r.mats[k]);
+          if (exact) return { recipe: r, mult: 1 };
+        }
+      }
+      return null;
+    }
+
+    function isSmithOwned(r) {
+      if (r.kind === 'armor') return !!save.ownedArmors[r.targetId];
+      if (r.kind === 'axe') return !!save.ownedAxes[r.targetId];
+      if (r.kind === 'gun') return !!save.ownedGuns[r.targetId];
+      if (r.kind === 'shield') return !!save.ownedShield;
+      if (r.kind === 'necklace') return !!save.ownedNecklace;
+      return false;
+    }
+
+    function renderBlacksmithUI() {
+      document.getElementById('smith-gold').textContent = formatNum(save.coins);
+      const goldChk = document.getElementById('smith-use-1eok');
+      if (goldChk) {
+        goldChk.checked = smithUse1Eok;
+        goldChk.onchange = () => { smithUse1Eok = goldChk.checked; renderBlacksmithUI(); };
+      }
+
+      // 1) 보유 아이템 수량 선택 그리드
+      const invGrid = document.getElementById('smith-inv-grid');
+      const ownedItems = Object.entries(save.inventory).filter(([id, qty]) => qty > 0 && LOOT_ITEMS[id]);
+      if (!ownedItems.length) {
+        invGrid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--muted); padding:14px; font-size:12px;">보유 중인 전리품 재료가 없습니다. 사냥터에서 재료를 모아오세요!</div>';
+      } else {
+        invGrid.innerHTML = ownedItems.map(([id, qty]) => {
+          const it = LOOT_ITEMS[id];
+          const cur = Math.min(qty, smithDraft[id] || 0);
+          smithDraft[id] = cur;
+          return `<div class="smith-slot ${cur > 0 ? 'picked' : ''}">
+            <div>${it.icon} ${it.name} <span style="color:var(--muted);">(보유 ${qty})</span></div>
+            <div class="qty-ctrl">
+              <button class="qty-btn" data-sq="${id}" data-sd="-10">-10</button>
+              <button class="qty-btn" data-sq="${id}" data-sd="-1">-1</button>
+              <span style="color:${cur > 0 ? 'var(--gold-hi)' : '#cbd5e1'};">${cur}개</span>
+              <button class="qty-btn" data-sq="${id}" data-sd="1">+1</button>
+              <button class="qty-btn" data-sq="${id}" data-sd="10">+10</button>
+            </div>
+          </div>`;
+        }).join('');
+        invGrid.querySelectorAll('[data-sq]').forEach(btn => {
+          btn.onclick = () => {
+            const id = btn.dataset.sq, delta = Number(btn.dataset.sd);
+            const max = save.inventory[id] || 0;
+            const next = Math.max(0, Math.min(max, (smithDraft[id] || 0) + delta));
+            if (next === 0) delete smithDraft[id];
+            else smithDraft[id] = next;
+            renderBlacksmithUI();
+          };
+        });
+      }
+
+      // 2) 조합 일치 확인 & 제작 버튼
+      const matched = findMatchedSmithRecipe();
+      const msgEl = document.getElementById('smith-match-msg');
+      const craftBtn = document.getElementById('btn-smith-craft');
+      const inTown = (currentZone === 'town');
+
+      if (!inTown) {
+        msgEl.style.color = '#fda4af';
+        msgEl.textContent = '⚠️ 제작은 [🏘️ 시작의 마을] 대장장이 앞에서만 가능합니다!';
+        craftBtn.disabled = true;
+      } else if (matched) {
+        const { recipe: r, mult } = matched;
+        const already = !r.consumable && isSmithOwned(r);
+        const lackGold = (r.gold || 0) > 0 && save.coins < r.gold;
+        if (already) {
+          msgEl.style.color = '#fde047';
+          msgEl.textContent = `✓ [${r.icon} ${r.name}]은(는) 이미 제작했습니다!`;
+          craftBtn.disabled = true;
+        } else if (lackGold) {
+          msgEl.style.color = '#fda4af';
+          msgEl.textContent = `🪙 골드가 부족합니다! (${formatNum(r.gold)}G 필요)`;
+          craftBtn.disabled = true;
+        } else {
+          msgEl.style.color = '#6ee7b7';
+          msgEl.textContent = `✅ 조합 일치: ${r.icon} ${r.name}${mult > 1 ? ` x${mult}` : ''}`;
+          craftBtn.disabled = false;
+        }
+      } else {
+        msgEl.style.color = '#94a3b8';
+        msgEl.textContent = '보유 재료의 수량을 정확히 선택하거나 아래 도감에서 [📥 자동 담기]를 누르세요.';
+        craftBtn.disabled = true;
+      }
+
+      craftBtn.onclick = () => {
+        const m = findMatchedSmithRecipe();
+        if (!m || currentZone !== 'town') return;
+        const { recipe: r, mult } = m;
+        if (!r.consumable && isSmithOwned(r)) return;
+        if ((r.gold || 0) > 0 && save.coins < r.gold) { showToast('골드가 부족합니다!'); return; }
+        for (const [mid, req] of Object.entries(r.mats)) {
+          if ((save.inventory[mid] || 0) < req * mult) { showToast('재료가 부족합니다!'); return; }
+        }
+        if (r.gold) save.coins -= r.gold;
+        for (const [mid, req] of Object.entries(r.mats)) {
+          save.inventory[mid] -= req * mult;
+          if (save.inventory[mid] <= 0) delete save.inventory[mid];
+        }
+        if (r.consumable) {
+          save.elixirs = (save.elixirs || 0) + mult;
+        } else if (r.kind === 'armor') {
+          save.ownedArmors[r.targetId] = true; save.equippedArmor = r.targetId;
+          player.maxHp = getPlayerMaxHp(); player.hp = player.maxHp;
+        } else if (r.kind === 'axe') {
+          save.ownedAxes[r.targetId] = true; save.equippedAxe = r.targetId;
+        } else if (r.kind === 'gun') {
+          save.ownedGuns[r.targetId] = true; save.magMap[r.targetId] = GUNS[r.targetId].mag; save.equippedGun = r.targetId;
+        } else if (r.kind === 'shield') {
+          save.ownedShield = true; save.equippedShield = true;
+        } else if (r.kind === 'necklace') {
+          save.ownedNecklace = true; save.equippedNecklace = 'gator';
+        }
+        smithDraft = {}; smithUse1Eok = false;
+        SFX.levelup(); writeSave(true); updateHUD(); renderBlacksmithUI();
+        showBanner(`⚒️ ${r.icon} ${r.name} 제작 완료!`, r.desc, 2.8);
+      };
+
+      // 3) 도감 & 자동 담기 + 방패/목걸이 장착 토글
+      const listEl = document.getElementById('smith-recipe-list');
+      listEl.innerHTML = BLACKSMITH_RECIPES.map(r => {
+        const owned = !r.consumable && isSmithOwned(r);
+        const canFill = (!r.gold || save.coins >= r.gold) && Object.entries(r.mats).every(([k, v]) => (save.inventory[k] || 0) >= v);
+        const matStr = (r.gold ? [`<span style="color:${save.coins >= r.gold ? '#6ee7b7' : '#fda4af'};">🪙 ${formatNum(r.gold)}G</span>`] : [])
+          .concat(Object.entries(r.mats).map(([k, v]) => {
+            const it = LOOT_ITEMS[k], have = save.inventory[k] || 0;
+            return `<span style="color:${have >= v ? '#6ee7b7' : '#fda4af'};">${it.icon} ${it.name} ${have}/${v}</span>`;
+          })).join(' · ');
+
+        let actionHtml = `<button class="nav-btn ${canFill ? 'green' : ''}" data-sfill="${r.id}">📥 자동 담기</button>`;
+        if (owned && r.kind === 'shield') {
+          actionHtml = `<button class="nav-btn ${save.equippedShield ? 'accent' : 'blue'}" data-stoggle="shield">${save.equippedShield ? '✓ 방패 장착 중' : '방패 장착'}</button>`;
+        } else if (owned && r.kind === 'necklace') {
+          const eqG = save.equippedNecklace === 'gator';
+          actionHtml = `<button class="nav-btn ${eqG ? 'accent' : 'blue'}" data-stoggle="necklace">${eqG ? '✓ 악어 목걸이 장착 중' : '악어 목걸이 장착'}</button>`;
+        } else if (owned) {
+          actionHtml = `<button class="nav-btn" disabled>✓ 제작 완료</button>`;
+        }
+        return `<div class="recipe-row ${canFill && !owned ? 'ready' : ''}">
+          <div style="flex:1; min-width:210px;">
+            <div style="font-size:14px; font-weight:900; color:#fde047;">${r.icon} ${r.name}${r.consumable ? ` (보유 ${save.elixirs || 0}개)` : ''}</div>
+            <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">${r.desc}</div>
+            <div style="font-size:11px; margin-top:4px; line-height:1.5;">${matStr}</div>
+          </div>
+          ${actionHtml}
+        </div>`;
+      }).join('');
+
+      listEl.querySelectorAll('[data-sfill]').forEach(btn => {
+        btn.onclick = () => {
+          const r = BLACKSMITH_RECIPES.find(x => x.id === btn.dataset.sfill);
+          if (!r) return;
+          smithDraft = {};
+          for (const [k, v] of Object.entries(r.mats)) {
+            const have = save.inventory[k] || 0;
+            if (have > 0) smithDraft[k] = Math.min(have, v);
+          }
+          smithUse1Eok = (r.gold || 0) > 0;
+          renderBlacksmithUI();
+        };
+      });
+      if (save.ownedDemonNecklace) {
+        const eqD = save.equippedNecklace === 'demon';
+        listEl.innerHTML += `<div class="recipe-row ready" style="border-color:#c084fc;">
+          <div style="flex:1; min-width:210px;">
+            <div style="font-size:14px; font-weight:900; color:#f5d0fe;">😈 악마 목걸이 (거대 가고일 처치 보상)</div>
+            <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">장착 시 체력 +20% · 골드 수입 +20% · 경험치 수입 +20%!</div>
+          </div>
+          <button class="nav-btn ${eqD ? 'accent' : 'blue'}" data-stoggle="demon_necklace">${eqD ? '✓ 악마 목걸이 장착 중' : '악마 목걸이 장착'}</button>
+        </div>`;
+      }
+      listEl.querySelectorAll('[data-stoggle]').forEach(btn => {
+        btn.onclick = () => {
+          if (btn.dataset.stoggle === 'shield') save.equippedShield = !save.equippedShield;
+          if (btn.dataset.stoggle === 'necklace') save.equippedNecklace = (save.equippedNecklace === 'gator' ? null : 'gator');
+          if (btn.dataset.stoggle === 'demon_necklace') save.equippedNecklace = (save.equippedNecklace === 'demon' ? null : 'demon');
+          player.maxHp = getPlayerMaxHp();
+          player.hp = Math.min(player.maxHp, player.hp);
+          SFX.coin(); writeSave(true); updateHUD(); renderBlacksmithUI();
+        };
+      });
+    }
+
+    function openBlacksmith() {
+      smithDraft = {}; smithUse1Eok = false;
+      renderBlacksmithUI();
+      openModal('modal-blacksmith');
+    }
+
+    function openWorldMap() {
+      const box = document.getElementById('zone-list');
+      const renderZoneCard = (id, customLock = null) => {
+        const z = ZONES[id];
+        const locked = customLock !== null ? customLock : (save.level < z.reqLv);
+        const cur = currentZone === id;
+        const extra = id === 'demon' && !save.demonGateOpen ? ` · (마계의 문 ${Math.min(44, save.demonKills || 0)}/44)` : '';
+        return `<div class="zone-card ${cur ? 'current' : ''} ${locked ? 'locked' : ''}" style="${z.pvp || z.isGateBoss ? 'border-color:#f43f5e;' : (z.isDemonRealm ? 'border-color:#c084fc;' : '')}">
+          <div>
+            <div style="font-size:15px; font-weight:900; color:${cur ? 'var(--gold-hi)' : (z.isDemonRealm ? '#f5d0fe' : (z.pvp || z.isGateBoss ? '#fda4af' : '#fff'))};">${z.name}</div>
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;">${z.desc}${extra}</div>
+          </div>
+          <button class="nav-btn ${cur ? '' : (z.pvp || z.isGateBoss ? 'danger' : 'accent')}" data-go="${id}" ${(locked || cur) ? 'disabled' : ''}>
+            ${cur ? '현재 위치' : (locked ? (z.isDemonRealm && !save.demonRealmUnlocked ? '🔒 거대 가고일' : `🔒 Lv.${z.reqLv}`) : (z.isGateBoss ? '⚔️ 도전 ▶' : '이동 ▶'))}
+          </button>
+        </div>`;
+      };
+
+      let html = ZONE_KEYS.map(id => renderZoneCard(id)).join('');
+      html += `<div class="realm-divider">🌋 마계의 문 & 😈 마계 사냥터 (악마의 저주: 공·체 -50% · 악마 운석 피해 50%)</div>`;
+      if (save.demonGateOpen) {
+        html += renderZoneCard('d_gargoyle_gate', false);
+      } else {
+        html += `<div class="zone-card locked"><div><div style="font-size:14.5px; font-weight:900; color:#fda4af;">🌋 마계의 문 · 거대 가고일</div><div style="font-size:12px; color:var(--muted);">Lv.70 악마 사냥터에서 악마 44마리 처치 시 자동 개방 (현재 ${save.demonKills || 0}/44)</div></div><button class="nav-btn" disabled>🔒 ${save.demonKills || 0}/44</button></div>`;
+      }
+      html += DEMON_ZONE_KEYS.map(id => renderZoneCard(id, !save.demonRealmUnlocked || save.level < ZONES[id].reqLv)).join('');
+
+      box.innerHTML = html;
       box.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { closeAllModals(); enterZone(b.dataset.go); });
       openModal('modal-map');
     }
@@ -4635,9 +5661,11 @@
         if (qty > 0 && LOOT_ITEMS[id]) { total += LOOT_ITEMS[id].price * qty; cnt += qty; }
       }
       if (cnt === 0) { showToast('판매할 전리품이 없습니다!'); return; }
-      save.coins += total; save.inventory = {};
+      const finalEarn = applyGoldBonus(total);
+      save.coins += finalEarn; save.inventory = {};
       SFX.coin(); writeSave(true); updateHUD(); openMerchant();
-      showToast(`💵 전리품 ${cnt}개 일괄 판매 완료! (+${formatNum(total)}G)`);
+      const neckTag = save.equippedNecklace === 'demon' ? ' · 악마목걸이 +20%' : (save.equippedNecklace === 'gator' ? ' · 악어목걸이 +10%' : '');
+      showToast(`💵 전리품 ${cnt}개 일괄 판매 완료! (+${formatNum(finalEarn)}G${neckTag})`);
     };
 
     document.getElementById('btn-reload').onclick = () => startReload();
@@ -4645,14 +5673,24 @@
     document.getElementById('btn-axe-mode').onclick = () => toggleAxeMode();
     document.getElementById('btn-build-mode').onclick = () => toggleBuildMode();
     document.getElementById('interact-hint').onclick = () => triggerInteract();
+    const chiefBtn = document.getElementById('btn-open-chief');
+    if (chiefBtn) chiefBtn.onclick = () => openChiefModal();
+    const elixBtn = document.getElementById('btn-elixir');
+    if (elixBtn) elixBtn.onclick = () => useElixir();
+    const shBtn = document.getElementById('btn-shield');
+    if (shBtn) shBtn.onclick = () => useEraserShield();
+    const scBtn = document.getElementById('btn-smith-clear');
+    if (scBtn) scBtn.onclick = () => { smithDraft = {}; smithUse1Eok = false; renderBlacksmithUI(); };
 
     function triggerInteract() {
       const target = document.getElementById('interact-hint').dataset.npc;
       if (target === 'wild_portal') enterZone('wild', 180);
+      else if (target === 'chief') openChiefModal();
       else if (target === 'merchant') openMerchant();
+      else if (target === 'blacksmith') openBlacksmith();
       else if (target === 'gunshop') openGunShop();
       else if (target === 'portal') openWorldMap();
-      else if (target === 'to_town') enterZone('town', currentZone === 'wild' ? 210 : 1420);
+      else if (target === 'to_town') enterZone('town', currentZone === 'wild' ? 220 : 2190);
       else if (target && target.startsWith('door:')) {
         const id = target.slice(5);
         const st = wildStructures[id];
@@ -4679,7 +5717,8 @@
     const DIGIT_GUN_MAP = {
       Digit1: 'basic_pistol', Digit2: 'revolver', Digit3: 'adv_pistol', Digit4: 'bolt_rifle',
       Digit5: 'assault_rifle', Digit6: 'ak47', Digit7: 'k2_rifle', Digit8: 'sniper_rifle',
-      Digit9: 'minigun', Digit0: 'rpg', Minus: 'energy_pistol', Equal: 'energy_rifle', BracketLeft: 'beam_rifle', BracketRight: 'mythic_rifle'
+      Digit9: 'minigun', Digit0: 'rpg', Minus: 'energy_pistol', Equal: 'energy_rifle',
+      BracketLeft: 'beam_rifle', BracketRight: 'mythic_rifle', Backslash: 'energy_bayonet', Semicolon: 'golden_revolver'
     };
 
     window.addEventListener('keydown', (e) => {
@@ -4693,6 +5732,7 @@
       } else if (e.code === 'KeyR') startReload();
       else if (e.code === 'KeyE') doMeleeOrChop();
       else if (e.code === 'KeyF') triggerInteract();
+      else if (e.code === 'KeyC') useElixir();
       else if (e.code === 'KeyT') toggleAxeMode();
       else if (e.code === 'KeyB') toggleBuildMode();
       else if (e.code === 'KeyM') openWorldMap();
@@ -4706,11 +5746,14 @@
       mouse.sy = (e.clientY - r.top) * (H / r.height);
     });
     canvas.addEventListener('contextmenu', (e) => {
-      if (buildMode) { e.preventDefault(); removeBuildAtMouse(); }
+      if (buildMode || save.equippedShield) e.preventDefault();
     });
     canvas.addEventListener('mousedown', (e) => {
       if (e.button === 0) { mouse.down = true; fireGun(); }
-      else if (e.button === 2 && buildMode) removeBuildAtMouse();
+      else if (e.button === 2) {
+        if (buildMode) removeBuildAtMouse();
+        else if (save.equippedShield) useEraserShield();
+      }
     });
     window.addEventListener('mouseup', () => { mouse.down = false; });
 
