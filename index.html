@@ -551,6 +551,61 @@
       background: linear-gradient(90deg, rgba(127, 29, 29, 0.72), rgba(88, 28, 135, 0.65));
       border: 1px solid #c084fc; font-size: 12.5px; font-weight: 900; color: #f5d0fe;
     }
+
+    /* ── 생동감 NPC 대화 연출 & 움직이는 NPC 배우 ── */
+    .npc-stage {
+      width: 82px; height: 92px; border-radius: 15px; flex-shrink: 0; position: relative;
+      background: radial-gradient(circle at 50% 35%, rgba(250, 204, 21, 0.25), #0f172a 78%);
+      border: 2px solid var(--gold-hi); overflow: hidden;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 8px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+    }
+    .npc-actor { font-size: 40px; line-height: 1; transform-origin: bottom center; animation: npcIdle 1.6s ease-in-out infinite; }
+    .npc-actor.talking { animation: npcTalk 0.42s ease-in-out infinite; }
+    .npc-actor.excited { animation: npcExcited 0.36s ease-in-out infinite; }
+    .npc-actor.serious { animation: npcNod 1.1s ease-in-out infinite; }
+    .npc-emo {
+      position: absolute; top: 5px; right: 6px; font-size: 15px;
+      animation: emoFloat 1.1s ease-in-out infinite;
+    }
+    @keyframes npcIdle { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-3px) scale(1.03); } }
+    @keyframes npcTalk {
+      0%,100% { transform: translateY(0) rotate(-3deg) scale(1, 1); }
+      50% { transform: translateY(-6px) rotate(4deg) scale(1.06, 0.96); }
+    }
+    @keyframes npcExcited {
+      0%,100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-10px) rotate(-6deg) scale(1.1); }
+    }
+    @keyframes npcNod {
+      0%,100% { transform: translateY(0) rotate(0deg); }
+      45% { transform: translateY(3px) rotate(6deg); }
+    }
+    @keyframes emoFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+    .chief-speech {
+      cursor: pointer; min-height: 66px; position: relative;
+      font-size: 14px; color: #f8fafc; line-height: 1.72; letter-spacing: 0.01em;
+    }
+    .speech-caret { display: inline-block; color: var(--gold-hi); animation: caretBlink 0.7s steps(1) infinite; margin-left: 3px; }
+    @keyframes caretBlink { 50% { opacity: 0; } }
+    .dialog-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .dialog-page { font-size: 11px; color: #94a3b8; font-weight: 800; }
+
+    /* ── 가방 시스템 & 대장장이 특별 반응 ── */
+    #hud-bag-pill { cursor: pointer; transition: border-color 0.15s, transform 0.12s; }
+    #hud-bag-pill:hover { border-color: var(--gold-hi); transform: translateY(-1px); }
+    .bag-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 9px; }
+    .bag-card {
+      background: var(--panel2); border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 11px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .bag-card.active-eq { border-color: var(--gold-hi); box-shadow: 0 0 12px rgba(245, 185, 66, 0.28); }
+    .smith-event {
+      background: linear-gradient(135deg, rgba(234, 88, 12, 0.28), rgba(30, 41, 59, 0.96));
+      border: 2px solid #fde047; border-radius: 14px; padding: 13px; margin-bottom: 13px;
+      display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+    }
   </style>
 </head>
 <body>
@@ -596,6 +651,7 @@
       <button class="nav-btn accent" id="btn-open-map">🗺️ 사냥터/야생</button>
       <button class="nav-btn green" id="btn-open-gunshop">🔫 상점/갑옷</button>
       <button class="nav-btn blue" id="btn-open-merchant">💰 상인</button>
+      <button class="nav-btn" id="btn-open-bag" style="border-color:#34d399; color:#6ee7b7;">🎒 가방</button>
       <button class="nav-btn" id="btn-open-chief" style="border-color:#fde047; color:#fef08a;">📜 퀘스트</button>
       <button class="nav-btn" id="btn-open-dungeon" style="border-color:#f97316; color:#fed7aa;">⚔️ 던전/파티</button>
       <button class="nav-btn" id="btn-open-guild" style="border-color:#c084fc; color:#e9d5ff;">🏰 길드</button>
@@ -801,7 +857,7 @@
         <button class="tab-btn active" data-shoptab="guns">🔫 총기 (16종)</button>
         <button class="tab-btn" data-shoptab="enhance">⚒️ 강화 (Lv.40+)</button>
         <button class="tab-btn" data-shoptab="armors">🛡️ 갑옷 (8종)</button>
-        <button class="tab-btn" data-shoptab="axes">🪓 도끼 (7종)</button>
+        <button class="tab-btn" data-shoptab="axes">🪓 도끼/검 (9종)</button>
         <button class="tab-btn" data-shoptab="defense">🤖 포탑 & 탄약</button>
       </div>
 
@@ -1007,6 +1063,7 @@
         <h2>⚒️ 마을 대장장이 (🪙 <span id="smith-gold">0</span>G)</h2>
         <button class="modal-close" data-close="modal-blacksmith">✕</button>
       </div>
+      <div id="smith-reaction-box"></div>
       <div class="smith-bench">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
           <b style="color:var(--gold-hi); font-size:14px;">📦 보유 아이템 수량 선택 → 제작</b>
@@ -1025,6 +1082,22 @@
       </div>
       <div style="font-weight:900; color:var(--gold-hi); margin-bottom:8px;">📜 대장장이 제작 도감 & 특수 장비 장착</div>
       <div id="smith-recipe-list"></div>
+    </div>
+  </div>
+
+  <!-- ───────── 모달 11: 🎒 가방 시스템 (잡템 · 제작법 책 · 무기/장비) ───────── -->
+  <div class="modal-bg" id="modal-bag">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2>🎒 나의 가방</h2>
+        <button class="modal-close" data-close="modal-bag">✕</button>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-bagtab="misc">📦 잡템 · 소비품</button>
+        <button class="tab-btn" data-bagtab="books">📘 제작법 책</button>
+        <button class="tab-btn" data-bagtab="gear">⚔️ 무기 · 장비 꺼내기</button>
+      </div>
+      <div id="bag-body"></div>
     </div>
   </div>
 
@@ -1254,7 +1327,9 @@
       silver_axe:  { id: 'silver_axe',  name: '은도끼',          icon: '🥈', price: 1800,  dmg: 68,  woodMult: 5,  col: '#e2e8f0', edge: '#bae6fd', desc: '반짝이는 순은 도끼. 벌목량 5배!' },
       gold_axe:    { id: 'gold_axe',    name: '금도끼',          icon: '🥇', price: 4500,  dmg: 100, woodMult: 8,  col: '#f59e0b', edge: '#fef08a', desc: '황금빛 명품 도끼. 벌목량 8배!' },
       diamond_axe: { id: 'diamond_axe', name: '다이아 도끼',     icon: '💎', price: 12000, dmg: 160, woodMult: 14, col: '#0284c7', edge: '#7dd3fc', desc: '다이아몬드 도끼! 벌목량 14배!' },
-      lava_sword:  { id: 'lava_sword',  name: '용암 검 (도끼)',  icon: '🔥', price: 0, craftOnly: true, dmg: 380, woodMult: 24, fireEffect: true, col: '#dc2626', edge: '#fde047', desc: '[대장장이 제작 · 도끼 1티어] 화염 폭발 효과 + 벌목량 24배!' }
+      iron_sword:  { id: 'iron_sword',  name: '철 검 (검투사)',  icon: '🗡️', price: 0, craftOnly: true, dmg: 145, woodMult: 6,  swordType: true, col: '#94a3b8', edge: '#f8fafc', desc: '[검투사 퀘스트 지급] 옛 검의 시대를 기억하는 단단한 철 검!' },
+      lava_sword:  { id: 'lava_sword',  name: '용암 검 (도끼)',  icon: '🔥', price: 0, craftOnly: true, dmg: 380, woodMult: 24, fireEffect: true, col: '#dc2626', edge: '#fde047', desc: '[대장장이 제작 · 도끼 1티어] 화염 폭발 효과 + 벌목량 24배!' },
+      excalibur:   { id: 'excalibur',   name: '엑스칼리버',      icon: '⚔️', price: 0, craftOnly: true, dmg: 1450, woodMult: 36, holyEffect: true, swordType: true, col: '#eab308', edge: '#fef9c3', desc: '[제작책 해금 · 신화 성검] 황금빛 성검 참격 & 관통 검기 파동!' }
     };
     const AXE_KEYS = Object.keys(AXES);
 
@@ -1361,6 +1436,11 @@
         id: 'gator_necklace', name: '악어 목걸이', icon: '🐊', kind: 'necklace',
         desc: '장착 시 모든 골드 수입 +10%!',
         gold: 0, mats: { gator_skin: 10, gator_tooth: 20 }
+      },
+      {
+        id: 'excalibur', name: '엑스칼리버 (성검)', icon: '⚔️', kind: 'axe', targetId: 'excalibur', reqBook: 'excalibur',
+        desc: '[제작책 해금] 근접/도끼 신화 1티어! 황금 검기 파동 + 벌목량 36배!',
+        gold: 0, mats: { angel_halo: 5, dragon_heart: 10, lava_heart: 5, golem_gem: 5 }
       }
     ];
 
@@ -1420,8 +1500,8 @@
 
     const ZONES = {
       town: {
-        id: 'town', name: '🏘️ 시작의 마을 (공식서버)', short: '🏘️ 시작의 마을', reqLv: 1, safe: true, pvp: false, worldW: 2450,
-        desc: '안전 지대 · 촌장(퀘스트) · 사냥품 상인 · 대장장이(제작) · 총포상 · 좌측 야생 / 우측 사냥터',
+        id: 'town', name: '🏘️ 시작의 마을 (공식서버)', short: '🏘️ 시작의 마을', reqLv: 1, safe: true, pvp: false, worldW: 11200,
+        desc: '왼쪽: 대들판(3배)·금문교 · 중앙: 시작의 마을 · 오른쪽: 갈대 들판(아서 모건)·고대 검투장',
         sky: ['#38bdf8', '#bae6fd', '#fef9c3'], ground: ['#64748b', '#334155'], maxEnemies: 0
       },
       wild: {
@@ -1678,20 +1758,230 @@
     const DEMON_ZONE_KEYS = ['blue_demon', 'gargoyle_zone', 'demon_zombie'];
     const DUNGEON_KEYS = ['d_copper', 'd_diaore', 'd_diadragon', 'd_firedragon', 'd_transcendent'];
 
-    // 확장된 시작의 마을 NPC 위치 (2,450px)
+    // 시작의 마을 구간 경계 (0~1450: 금문교 · 1450~5650: 대들판 3배 · 5650~8000: 마을 · 8000~10000: 갈대 들판 · 10000~11200: 검투장)
+    const TOWN_BRIDGE_END = 1450;
+    const TOWN_VILLAGE_X = 5650;
+    const TOWN_VILLAGE_END = 8000;
+    const TOWN_REED_END = 10000;
+    const FARM_PLOTS = [8580, 8690, 8800];
+    const PLAYER_PLOT_X = 9150;
+
+    // 전체 11,200px 시작의 마을 월드 NPC 배치
     const TOWN_NPCS = [
-      { id: 'wild_portal', x: 120,  name: '🔥 자유 PVP 야생 이동', sub: 'PVP · 땅굴 · 기지 [F]', col: '#f43f5e' },
-      { id: 'chief',       x: 490,  name: '👴 마을 촌장',           sub: '튜토리얼/퀘스트 [F]',   col: '#eab308' },
-      { id: 'merchant',    x: 920,  name: '💰 사냥품 상인',         sub: '전리품 매입 [F]',       col: '#10b981' },
-      { id: 'blacksmith',  x: 1380, name: '⚒️ 마을 대장장이',       sub: '특수 아이템 제작 [F]',  col: '#ea580c' },
-      { id: 'gunshop',     x: 1860, name: '🔫 총포상 & 갑옷점',     sub: '총기·갑옷·도끼 [F]',    col: '#f59e0b' },
-      { id: 'portal',      x: 2320, name: '🗺️ 사냥터 출구',         sub: '사냥터 이동 [F]',       col: '#38bdf8' }
+      { id: 'stickman',      x: 680,   name: '🧍 졸라맨이 되어버린 남자', sub: '금문교 퀘스트 [F]',     col: '#e2e8f0' },
+      { id: 'book_grandpa',  x: 3450,  name: '📖 책 읽는 할아버지',       sub: '들판 퀘스트 [F]',       col: '#a16207' },
+      { id: 'wild_portal',   x: 5690,  name: '🔥 자유 PVP 야생 이동',     sub: 'PVP · 땅굴 · 기지 [F]', col: '#f43f5e' },
+      { id: 'chief',         x: 6040,  name: '👴 마을 촌장',              sub: '튜토리얼/퀘스트 [F]',   col: '#eab308' },
+      { id: 'merchant',      x: 6470,  name: '💰 사냥품 상인',            sub: '전리품 매입 [F]',       col: '#10b981' },
+      { id: 'blacksmith',    x: 6930,  name: '⚒️ 마을 대장장이',          sub: '특수 아이템 제작 [F]',  col: '#ea580c' },
+      { id: 'gunshop',       x: 7410,  name: '🔫 총포상 & 갑옷점',        sub: '총기·갑옷·도끼 [F]',    col: '#f59e0b' },
+      { id: 'portal',        x: 7870,  name: '🗺️ 사냥터 출구',            sub: '사냥터 이동 [F]',       col: '#38bdf8' },
+      { id: 'arthur_farmer', x: 8960,  name: '🤠 농부 아서 모건',         sub: '갈대 들판 퀘스트 [F]',  col: '#92400e' },
+      { id: 'gladiator',     x: 10680, name: '⚔️ 고대 검투사',            sub: '검의 시대 퀘스트 [F]',  col: '#b91c1c' }
     ];
 
-    // 갈수록 훨씬 어려워지는 고난이도 레벨업 XP 곡선!
-    const xpNeededFor = (lv) => Math.round(65 * Math.pow(1.33, lv - 1) + Math.pow(lv - 1, 2) * 60);
+    // 🤠 갈대 들판 · 농부 아서 모건 4단계 퀘스트 (전설의 총잡이의 은퇴와 결투)
+    const ARTHUR_QUESTS = [
+      {
+        step: 0, title: '1단계 · 갈대밭의 불청객 (새 쫓아내기)', reqLv: 1, kind: 'scare_birds', target: 5,
+        desc: '갈대 들판 위를 날아다니는 까마귀 새 떼 5마리를 총이나 [E]로 쫓아내세요.',
+        intro: [
+          { emo: '🤠', mood: 'talk', text: '“이봐, 낯선 총잡이. 갈대밭까지 걸어온 걸 보니 제법 발품이 좋군. 난 아서 모건… 지금은 그저 흙 파먹고 사는 평범한 농부지.”' },
+          { emo: '😠', mood: 'excited', text: '“그런데 저 까마귀 놈들이 아침부터 내 씨앗을 몽땅 파먹고 있어! 총잡이 양반, 하늘에 떠다니는 새 5마리만 총성으로 쫓아내 주겠나?”' }
+        ],
+        progress: [
+          { emo: '🤠', mood: 'talk', text: '“갈대밭 하늘을 날아다니는 까마귀 5마리를 총이나 근접으로 쫓아내 주게. 겁만 주면 깃털 날리며 도망칠 걸세.”' }
+        ],
+        done: [
+          { emo: '😊', mood: 'excited', text: '“하하, 방아쇠 솜씨가 예사롭지 않군! 옛날 내 전성기 시절이 살짝 떠오르네. 자, 수고비 받아가게.”' }
+        ],
+        rewardTxt: '🪙 600G · ✨ 180 XP',
+        give: () => { save.coins += 600; gainXp(180, player.x + 21, player.y); }
+      },
+      {
+        step: 1, title: '2단계 · 메마른 밭에 생명을 (식물 물주기)', reqLv: 1, kind: 'water_farm', target: 3,
+        desc: '아서의 오두막 왼쪽 밭 3곳에 다가가 [F]로 물을 주세요.',
+        intro: [
+          { emo: '🌱', mood: 'talk', text: '“새는 쫓았는데 날이 너무 가물어서 밭이 바싹 말라버렸어. 늙은 무릎으로 물통 나르기가 영 벅차네.”' },
+          { emo: '😊', mood: 'talk', text: '“내 왼쪽에 있는 마른 밭 3군데에 다가가 [F]로 물 좀 뿌려주겠나? 총만 쏘다 보면 흙 만지는 맛도 꽤 괜찮을 걸세.”' }
+        ],
+        progress: [
+          { emo: '💧', mood: 'talk', text: '“내 왼쪽에 밭이 3곳 있네. 가까이 가서 [F]를 누르면 물이 뿌려질 걸세!”' }
+        ],
+        done: [
+          { emo: '✨', mood: 'excited', text: '“오, 잎사귀가 금세 생기를 되찾았구먼! 자네, 농사에도 재능이 있어.”' }
+        ],
+        rewardTxt: '🪙 1,200G · ✨ 320 XP',
+        give: () => { save.coins += 1200; gainXp(320, player.x + 21, player.y); }
+      },
+      {
+        step: 2, title: '3단계 · 나만의 작은 농사 (식물 키트 키우기)', reqLv: 3, kind: 'grow_plant', target: 4,
+        desc: '가방에서 [🌱 식물 키트]를 꺼내 아서 오른쪽 빈 텃밭에 심고, [F]로 3번 돌봐 황금 작물로 키우세요!',
+        intro: [
+          { emo: '🎁', mood: 'excited', text: '“기왕 손에 흙 묻힌 김에 자네도 직접 한 번 키워보게! 내가 아껴둔 [🌱 식물 키트]를 자네 가방에 넣어두겠네.”' },
+          { emo: '🌿', mood: 'talk', text: '“내 오른쪽 빈 텃밭 앞에서 [🎒 가방]을 열어 키트를 꺼내 심고, [F]로 물을 주며 3번 돌봐 황금 작물로 키워보게나!”' }
+        ],
+        progress: [
+          { emo: '🌱', mood: 'talk', text: '“내 오른쪽 빈 텃밭 앞에서 [🎒 가방 → 잡템]의 식물 키트를 쓰거나 [F]로 심고, 다 자랄 때까지 3번 돌봐주게!”' }
+        ],
+        done: [
+          { emo: '🌻', mood: 'excited', text: '“이야, 눈부신 황금 작물이 피었구먼! 누군가를 쏘는 손으로도 이렇게 생명을 키워낼 수 있다는 걸… 자네도 느꼈겠지.”' }
+        ],
+        rewardTxt: '🪙 3,500G · 💎 다이아 1개',
+        onAccept: () => {
+          save.bagItems = save.bagItems || {};
+          if (!save.bagItems.plant_kit && (save.playerPlantStage || 0) === 0) {
+            save.bagItems.plant_kit = 1;
+            showToast('🎒 가방에 [🌱 식물 키트]가 들어왔습니다!');
+          }
+        },
+        give: () => { save.coins += 3500; save.diamonds += 1; }
+      },
+      {
+        step: 3, title: '4단계 · 전설의 총잡이의 진실과 사채업자 결투', reqLv: 8, kind: 'duel_collector', target: 1,
+        desc: '갈대 들판 오른쪽에 나타난 악덕 사채업자와 결투하여 승리하고 아서에게 돌아오세요!',
+        intro: [
+          { emo: '🚬', mood: 'serious', text: '“…사실 솔직히 말해주지. 옛날에 난 서부에서 이름만 들어도 벌벌 떨던 전설의 총잡이였네. 수없이 많은 결투에서 이겼지만, 결국 남은 건 공허함과 핏빛 기억뿐이었지.”' },
+          { emo: '😔', mood: 'serious', text: '“그래서 총을 땅에 묻고 이 갈대밭에서 묵묵히 농사를 짓기 시작했어. 그런데 옛 빚을 들먹이며 땅을 뺏으려는 악덕 사채업자 놈이 지금 막 갈대밭으로 들이닥쳤군…”' },
+          { emo: '🤠', mood: 'excited', text: '“내 손에 다시 피를 묻히긴 싫네. 자네가 대신 저 사채업자 놈과 정정당당하게 결투해서 이 농장을 지켜주겠나?!”' }
+        ],
+        progress: [
+          { emo: '🔥', mood: 'excited', text: '“오른쪽 갈대밭에 악덕 사채업자가 권총을 뽑고 기다리고 있어! 조심해서 결투하고 꼭 이겨서 돌아와 주게!”' }
+        ],
+        done: [
+          { emo: '🏆', mood: 'excited', text: '“해냈군…! 저 지독한 사채업자를 한 방에 꺾어버리다니, 자네야말로 이 시대의 진짜 전설이야. 진심으로 고맙네, 친구여. 여기 내가 숨겨둔 마지막 비상금을 받게!”' }
+        ],
+        rewardTxt: '🪙 25,000G · 💎 다이아 3개',
+        onAccept: () => { spawnDebtCollector(); },
+        give: () => { save.coins += 25000; save.diamonds += 3; }
+      }
+    ];
+
+    // ⚔️ 고대 검투장 · 고대 검투사 2단계 퀘스트 (검의 시대 & 대장장이 엑스칼리버 제작책)
+    const GLAD_QUESTS = [
+      {
+        step: 0, title: '1단계 · 잊혀진 검의 시대', reqLv: 5, kind: 'kill_iron_sword', target: 5,
+        desc: '검투사에게 받은 [🗡️ 철 검]을 [T] 도끼/검 모드 또는 가방에서 꺼내 몬스터 5마리를 베어 처치하세요!',
+        intro: [
+          { emo: '⚔️', mood: 'serious', text: '“멈추어라, 총잡이여. 이 낡은 돌기둥들을 보이나? 예전에 이 땅은 명예로운 검과 방패로 가득 찬 검투사들의 성지였지.”' },
+          { emo: '😠', mood: 'talk', text: '“허나 이제는 모두가 멀리서 화약과 레이저만 쏘아대며 검의 무게를 잊어버렸더군… 자, 내 예비 [🗡️ 철 검]을 자네 가방에 넣어주마!”' },
+          { emo: '🔥', mood: 'excited', text: '“[🎒 가방]이나 [T] 키로 철 검을 꺼내어 몬스터 5마리를 직접 검으로 베고 돌아오게. 검의 손맛을 깨닫게 될 것이다!”' }
+        ],
+        progress: [
+          { emo: '🗡️', mood: 'talk', text: '“[🎒 가방 → 무기/장비]에서 철 검을 장착하고 [T] 모드로 몬스터 5마리를 직접 베어 처치하고 돌아오게!”' }
+        ],
+        done: [
+          { emo: '👏', mood: 'excited', text: '“오오…! 칼날에 묻은 그 기백을 보라! 총잡이인 줄만 알았는데 진정한 검사의 자질을 지녔구먼!”' }
+        ],
+        rewardTxt: '🪙 3,000G · ✨ 500 XP',
+        onAccept: () => {
+          save.ownedAxes = save.ownedAxes || {};
+          if (!save.ownedAxes.iron_sword) {
+            save.ownedAxes.iron_sword = true;
+            save.equippedAxe = 'iron_sword';
+            showToast('🗡️ 검투사에게 [철 검]을 받았습니다! ([T] 키 또는 🎒 가방에서 장착)');
+          }
+        },
+        give: () => { save.coins += 3000; gainXp(500, player.x + 21, player.y); }
+      },
+      {
+        step: 1, title: '2단계 · 대장장이와 전설의 검 제작책', reqLv: 10, kind: 'smith_excalibur', target: 1,
+        desc: '시작의 마을 [⚒️ 마을 대장장이]를 찾아가 철 검을 보여주고 [📘 엑스칼리버 제작책]을 받으세요!',
+        intro: [
+          { emo: '✨', mood: 'serious', text: '“자네라면 자격이 충분하군. 내가 건넨 그 [🗡️ 철 검]의 손잡이 안쪽에는 고대 대장장이 길드의 문양이 새겨져 있다네.”' },
+          { emo: '🔥', mood: 'excited', text: '“시작의 마을 [⚒️ 마을 대장장이]에게 가서 그 철 검을 직접 보여주게! 그가 문양을 보는 순간 놀라며, 전설의 성검 [엑스칼리버 제작책]을 건네줄 걸세!”' }
+        ],
+        progress: [
+          { emo: '⚒️', mood: 'talk', text: '“시작의 마을의 [⚒️ 마을 대장장이]에게 말을 걸어 철 검을 보여주게! 제작책을 받으면 [🎒 가방 → 제작법 책]에서 펼쳐 읽을 수 있다네.”' }
+        ],
+        done: [
+          { emo: '👑', mood: 'excited', text: '“드디어 엑스칼리버의 계보가 자네 손에 이어졌군! 언젠가 그 성검을 완성해 이 땅에 검의 영광을 되살려 주게나!”' }
+        ],
+        rewardTxt: '🪙 12,000G · 💎 다이아 2개',
+        give: () => { save.coins += 12000; save.diamonds += 2; }
+      }
+    ];
+
+    // 📖 들판의 책 읽는 할아버지 퀘스트 (3단계)
+    const GRANDPA_QUESTS = [
+      {
+        step: 0, title: '1단계 · 독서를 방해하는 지우개', reqLv: 1, kind: 'kill_eraser', target: 5,
+        desc: '들판이나 지우개 사냥터에서 지우개 몬스터 5마리를 처치하고 돌아오세요.',
+        intro: '“허허, 바람 쐬며 조용히 책을 좀 읽으려는데 들판에 지우개 녀석들이 자꾸 굴러다녀 집중이 안 되는구먼. 젊은이, 지우개 5마리만 정리해 주겠나? 사례는 두둑히 챙겨두겠네.”',
+        progress: '“아직 지우개 5마리를 다 못 잡았나 보군? 이 들판에서도 가끔 나타나고, 마을 오른쪽 지우개 사냥터에 가면 더 많을 걸세.”',
+        done: '“오오, 덕분에 글자가 눈에 쏙쏙 들어오는구먼! 고맙네. 약속한 사례금일세.”',
+        rewardTxt: '🪙 350G · ✨ 150 XP',
+        give: () => { save.coins += 350; gainXp(150, player.x + 21, player.y); }
+      },
+      {
+        step: 1, title: '2단계 · 숲속 생태 도감 집필 (Lv.5 제한)', reqLv: 5, kind: 'kill_rabbit_deer', target: 10,
+        desc: '토끼 또는 사슴 몬스터 10마리를 처치하고 할아버지에게 보고하세요.',
+        intro: '“지금 들판 동물 도감을 쓰고 있는데, 토끼와 사슴에 관한 기록이 부족하구먼. 토끼나 사슴을 합쳐 10마리만 관찰… 아니, 사냥하고 돌아와 주게나!”',
+        progress: '“토끼 사냥터나 사슴 사냥터에서 10마리를 처치한 뒤 다시 내게 들러주게.”',
+        done: '“아주 생생한 자료구먼! 덕분에 도감 한 챕터를 완성했어. 귀한 다이아를 선물하겠네.”',
+        rewardTxt: '🪙 2,000G · 💎 다이아 1개',
+        give: () => { save.coins += 2000; save.diamonds += 1; }
+      },
+      {
+        step: 2, title: '3단계 · 희귀 생물 백과사전 (Lv.15 제한)', reqLv: 15, kind: 'kill_mush_gator', target: 15,
+        desc: '버섯 또는 악어 몬스터 15마리를 처치하고 돌아오세요.',
+        intro: '“마지막으로 버섯 숲과 늪지 악어에 대한 기록만 채우면 평생의 역작이 완성되네! 버섯이나 악어를 15마리 처치하고 돌아오면 큰 보상을 내리겠네.”',
+        progress: '“버섯이나 악어 15마리 토벌은 잘 되어가는가? 다 끝내고 들판으로 돌아와 주게나.”',
+        done: '“드디어 백과사전이 완성되었어! 자네 이름은 책 첫 페이지에 크게 실어두겠네. 정말 고맙네!”',
+        rewardTxt: '🪙 15,000G · 💎 다이아 2개',
+        give: () => { save.coins += 15000; save.diamonds += 2; }
+      }
+    ];
+
+    // 🧍 금문교의 졸라맨이 되어버린 남자 퀘스트 (3단계)
+    const STICKMAN_QUESTS = [
+      {
+        step: 0, title: '1단계 · 납작해진 비극', reqLv: 3, kind: 'kill_eraser', target: 10,
+        desc: '지우개 몬스터 10마리를 처치하고 금문교의 남자에게 돌아오세요.',
+        intro: '“잠깐… 나 좀 봐줘! 아침에 이 붉은 다리를 건너다 갑자기 선 몇 가닥짜리 졸라맨이 되어버렸어! 들판 지우개 녀석들이 내 몸 색칠을 싹 지워버린 게 분명해… 지우개 10마리만 혼내주고 와줘!”',
+        progress: '“아직 지우개 10마리를 다 못 혼내줬어? 바람 불면 내가 종이처럼 날아갈 것 같아… 빨리 부탁해!”',
+        done: '“고마워! 속이 좀 풀리네. 근데 내 몸은 아직도 졸라맨 그대로야… 일단 수고비부터 받아가!”',
+        rewardTxt: '🪙 900G · ✨ 300 XP',
+        give: () => { save.coins += 900; gainXp(300, player.x + 21, player.y); }
+      },
+      {
+        step: 1, title: '2단계 · 잃어버린 색채 찾기 (Lv.15 제한)', reqLv: 15, kind: 'kill_mush_lady', target: 12,
+        desc: '버섯 또는 무당벌레 12마리를 처치하고 금문교로 돌아오세요.',
+        intro: '“생각해 보니 내 몸을 다시 색칠하려면 알록달록한 색소가 필요할 것 같아! 버섯이나 무당벌레 12마리만 잡아서 화려한 기운 좀 모아와 줄래?”',
+        progress: '“버섯이나 무당벌레 12마리를 처치하고 다리로 돌아와 줘! 난 여기서 바람 안 맞게 난간 붙잡고 있을게…”',
+        done: '“오! 몸에 살짝 윤기가 도는 것 같아… 여전히 얇긴 하지만! 여기 다이아 2개 챙겨가!”',
+        rewardTxt: '🪙 10,000G · 💎 다이아 2개',
+        give: () => { save.coins += 10000; save.diamonds += 2; }
+      },
+      {
+        step: 2, title: '3단계 · 입체 인간의 부활 (Lv.35 제한)', reqLv: 35, kind: 'kill_lava_elk', target: 15,
+        desc: '용암골렘 또는 엘크 15마리를 처치하고 금문교로 보고하세요.',
+        intro: '“마지막 희망이야! 용암골렘이나 설원 엘크처럼 묵직하고 입체감 넘치는 녀석들의 기운을 받으면 원래 모습으로 돌아갈 수 있을 거야! 15마리만 부탁해!”',
+        progress: '“용암골렘이나 엘크 15마리 처치하고 금문교로 와줘! 제발 다시 두툼한 몸으로 살고 싶어!”',
+        done: '“우와… 뭐야, 기운을 받았는데도 졸라맨이 오히려 가볍고 점프도 잘 되네?! 그냥 이대로 살래! 고마워, 여기 내 전 재산 일부야!”',
+        rewardTxt: '🪙 100,000G · 💎 다이아 3개',
+        give: () => { save.coins += 100000; save.diamonds += 3; }
+      }
+    ];
+
+    // 경험치 인플레이션 완화 곡선 (Lv.100에서도 약 168만 XP로 깔끔하게 유지!)
+    const xpNeededFor = (lv) => Math.round(60 + (lv - 1) * 45 + Math.pow(lv - 1, 2) * 32 + Math.pow(lv - 1, 3) * 1.4);
     const maxHpFor = (lv) => 100 + (lv - 1) * 26;
     const lvAtkMult = (lv) => 1 + (lv - 1) * 0.12;
+
+    // 모든 사냥터·던전 XP를 완화된 곡선에 맞춰 자동 재조정 (억/조 단위 인플레이션 제거)
+    Object.values(ZONES).forEach(z => {
+      const need = xpNeededFor(z.reqLv || 1);
+      if (z.isDungeon && z.reward) {
+        z.reward.xp = Math.round(need * 0.42);
+      } else if (z.id !== 'wild' && z.mobs) {
+        const killsPerLv = 5 + (z.reqLv || 1) * 0.55;
+        const realmBonus = z.isDemonRealm ? 1.30 : (z.id === 'angel' ? 1.08 : 1.0);
+        const base = (need / killsPerLv) * realmBonus;
+        const mults = [0.85, 1.25, 1.95];
+        z.mobs.forEach((m, i) => { m.xp = Math.max(12, Math.round(base * (mults[i] || 1))); });
+      }
+    });
 
     // =========================================================================
     // 3. 저장 / 계정 / 공식서버 실시간 동기화 (PVP 피격 + 야생 기지 동기화 포함)
@@ -1723,6 +2013,23 @@
         questStep: 0,
         questActive: false,
         questProg: 0,
+        grandpaStep: 0,
+        grandpaActive: false,
+        grandpaProg: 0,
+        stickStep: 0,
+        stickActive: false,
+        stickProg: 0,
+        arthurStep: 0,
+        arthurActive: false,
+        arthurProg: 0,
+        gladStep: 0,
+        gladActive: false,
+        gladProg: 0,
+        bagItems: {},
+        farmWatered: {},
+        playerPlantStage: 0,
+        gotExcaliburBook: false,
+        unlockedExcalibur: false,
         enhanceCount: 0,
         elixirs: 0,
         ownedShield: false,
@@ -1770,9 +2077,12 @@
       const eqAxe = (raw.equippedAxe && ownedAxes[raw.equippedAxe] && AXES[raw.equippedAxe]) ? raw.equippedAxe : null;
       const ownedArmors = raw.ownedArmors && typeof raw.ownedArmors === 'object' ? raw.ownedArmors : {};
       const eqArmor = (raw.equippedArmor && ownedArmors[raw.equippedArmor] && ARMORS[raw.equippedArmor]) ? raw.equippedArmor : null;
+      const normLv = Math.max(1, Math.floor(Number(raw.level) || 1));
+      const rawXp = Math.max(0, Math.floor(Number(raw.xp) || 0));
+      const capXp = xpNeededFor(normLv);
       return {
-        level: Math.max(1, Math.floor(Number(raw.level) || 1)),
-        xp: Math.max(0, Math.floor(Number(raw.xp) || 0)),
+        level: normLv,
+        xp: rawXp >= capXp ? Math.floor(capXp * 0.9) : rawXp,
         coins: Math.max(0, Math.floor(Number(raw.coins) || 0)),
         diamonds: Math.max(0, Math.floor(Number(raw.diamonds) || 0)),
         wood: Math.max(0, Math.floor(Number(raw.wood) || 0)),
@@ -1792,6 +2102,23 @@
         questStep: Math.max(0, Math.floor(Number(raw.questStep) || 0)),
         questActive: !!raw.questActive,
         questProg: Math.max(0, Math.floor(Number(raw.questProg) || 0)),
+        grandpaStep: Math.max(0, Math.floor(Number(raw.grandpaStep) || 0)),
+        grandpaActive: !!raw.grandpaActive,
+        grandpaProg: Math.max(0, Math.floor(Number(raw.grandpaProg) || 0)),
+        stickStep: Math.max(0, Math.floor(Number(raw.stickStep) || 0)),
+        stickActive: !!raw.stickActive,
+        stickProg: Math.max(0, Math.floor(Number(raw.stickProg) || 0)),
+        arthurStep: Math.max(0, Math.floor(Number(raw.arthurStep) || 0)),
+        arthurActive: !!raw.arthurActive,
+        arthurProg: Math.max(0, Math.floor(Number(raw.arthurProg) || 0)),
+        gladStep: Math.max(0, Math.floor(Number(raw.gladStep) || 0)),
+        gladActive: !!raw.gladActive,
+        gladProg: Math.max(0, Math.floor(Number(raw.gladProg) || 0)),
+        bagItems: raw.bagItems && typeof raw.bagItems === 'object' ? raw.bagItems : {},
+        farmWatered: raw.farmWatered && typeof raw.farmWatered === 'object' ? raw.farmWatered : {},
+        playerPlantStage: Math.max(0, Math.floor(Number(raw.playerPlantStage) || 0)),
+        gotExcaliburBook: !!raw.gotExcaliburBook,
+        unlockedExcalibur: !!raw.unlockedExcalibur,
         enhanceCount: Math.max(0, Math.floor(Number(raw.enhanceCount) || 0)),
         elixirs: Math.max(0, Math.floor(Number(raw.elixirs) || 0)),
         ownedShield: !!raw.ownedShield,
@@ -2159,6 +2486,39 @@
     const getAxe = () => save.equippedAxe ? AXES[save.equippedAxe] : null;
     const getArmor = () => save.equippedArmor ? ARMORS[save.equippedArmor] : null;
     const isDemonCursed = () => !!ZONES[currentZone]?.isDemonRealm;
+    const isSafeSpot = () => currentZone === 'town' && player.x >= TOWN_VILLAGE_X && player.x <= TOWN_VILLAGE_END;
+    let townRareTimer = 6.0;
+    let farmBirds = [];
+    let talkingNpcId = null;
+
+    function spawnFarmBirds() {
+      farmBirds = [];
+      for (let i = 0; i < 6; i++) {
+        farmBirds.push({
+          x: 8250 + i * 260, y: GROUND_Y - 125 - (i % 3) * 42,
+          vx: (i % 2 ? 1 : -1) * (58 + Math.random() * 45),
+          baseY: GROUND_Y - 125 - (i % 3) * 42,
+          scared: false, respawnT: 0, phase: Math.random() * 6.28
+        });
+      }
+    }
+
+    function spawnDebtCollector() {
+      if (currentZone !== 'town') return;
+      if (enemies.some(e => e.type === 'debt_collector')) return;
+      const hp = Math.max(1400, Math.round(900 + save.level * 180));
+      const dmg = Math.max(18, Math.round(14 + save.level * 2.2));
+      enemies.push({
+        type: 'debt_collector', name: '🤠 악덕 사채업자 (결투)',
+        w: 58, h: 74, hp, maxHp: hp, dmg, spd: 190,
+        x: 9480, y: GROUND_Y - 74, vx: 0, vy: 0, dir: -1,
+        wanderT: 1, hopCd: 1.5, aggro: true, atkCd: 0.9, rCd: 1.4,
+        rangedCd: 1.65, pSpd: 520, pCol: '#facc15', shots: 1,
+        flash: 0, seed: 2, isDuelBoss: true, xp: 350, loot: 'outlaw_badge', coinDrop: 600
+      });
+      showBanner('🤠 사채업자와의 결투 시작!', '갈대 들판 오른쪽에 악덕 사채업자가 나타났습니다!', 2.8);
+      SFX.shoot('revolver');
+    }
     const getPlayerMaxHp = () => {
       let base = maxHpFor(save.level) + (getArmor() ? getArmor().hp : 0);
       if (save.equippedNecklace === 'demon') base = Math.round(base * 1.20);
@@ -2290,7 +2650,15 @@
       if (zoneId !== 'wild') axeMode = false;
       updateBuildBarUI();
 
-      player.x = spawnX !== null ? spawnX : (zoneId === 'town' ? 1140 : 180);
+      player.x = spawnX !== null ? spawnX : (zoneId === 'town' ? 6690 : 180);
+      if (zoneId === 'town') {
+        spawnFarmBirds();
+        if (save.arthurActive && save.arthurStep === 3 && (save.arthurProg || 0) < 1) {
+          setTimeout(() => spawnDebtCollector(), 400);
+        }
+      } else {
+        farmBirds = [];
+      }
       player.y = GROUND_Y - player.h;
       player.vx = 0; player.vy = 0; player.invuln = 0.8;
       player.maxHp = getPlayerMaxHp();
@@ -2495,9 +2863,9 @@
       if (paused || player.fireCd > 0 || player.reloadTimer > 0) return;
       if (buildMode) { placeBuildAtMouse(); return; }
       if (axeMode) { doMeleeOrChop(); return; }
-      if (ZONES[currentZone].safe) {
+      if (isSafeSpot()) {
         player.fireCd = 0.45;
-        showToast('🏘️ 시작의 마을은 안전 구역입니다! 사냥터나 🔥 야생으로 이동하세요.');
+        showToast('🏘️ 시작의 마을 안쪽은 안전 구역입니다! 왼쪽 들판이나 사냥터/야생에서 공격하세요.');
         return;
       }
       const g = getGun(), cur = getCurMag();
@@ -2696,15 +3064,35 @@
         }
       }
 
-      if (ZONES[currentZone].safe) return;
+      if (isSafeSpot()) return;
       const g = getGun();
       const isEnergyBayonet = (!axeMode && g.id === 'energy_bayonet');
       const isLavaAxe = (axeMode && axe && axe.fireEffect);
+      const isExcalibur = (axeMode && axe && axe.holyEffect);
+      const isIronSwordHit = (axe && axe.id === 'iron_sword' && (axeMode || !isEnergyBayonet));
 
-      player.meleeCd = isEnergyBayonet ? 0.28 : 0.42;
-      player.meleeAnim = 0.20;
+      // 갈대 들판 까마귀 새 쫓아내기 (근접)
+      if (currentZone === 'town' && farmBirds.length) {
+        farmBirds.forEach(bd => {
+          if (!bd.scared && Math.hypot(bd.x - hitX, bd.y - cy) < 120) scareFarmBird(bd);
+        });
+      }
+
+      player.meleeCd = isExcalibur ? 0.26 : (isEnergyBayonet ? 0.28 : 0.40);
+      player.meleeAnim = 0.22;
       SFX.chop();
-      if (isEnergyBayonet) {
+      if (isExcalibur) {
+        SFX.shoot('beam');
+        spawnParticles(hitX + player.facing * 24, cy, 24, '#fef08a', 320, 5.5, 110);
+        // ⚔️ 엑스칼리버 황금 성검 검기 파동 발사!
+        bullets.push({
+          x: cx + player.facing * 36, y: cy - 4, prevX: cx, prevY: cy - 4,
+          vx: player.facing * 1280, vy: 0,
+          dmg: Math.max(1, Math.round(axe.dmg * 1.85 * lvAtkMult(save.level) * (isDemonCursed() ? 0.5 : 1))),
+          crit: 0.55, pierce: 6, explosive: 0, hits: new Set(), fromPlayer: true,
+          col: '#fef08a', thick: 10, life: 0.55
+        });
+      } else if (isEnergyBayonet) {
         SFX.shoot('eb_beam');
         spawnParticles(hitX + player.facing * 18, cy, 18, '#22d3ee', 290, 5, 140);
         spawnParticles(hitX + player.facing * 18, cy, 10, '#fde047', 220, 4, 140);
@@ -2718,19 +3106,19 @@
 
       const dmg = isEnergyBayonet
         ? Math.round(getGunDmg('energy_bayonet') * (g.meleeMult || 3.0))
-        : Math.max(1, Math.round((axe ? axe.dmg * (isLavaAxe ? 1.45 : 0.9) : 14) * lvAtkMult(save.level) * (isDemonCursed() ? 0.5 : 1)));
-      const reachX = isEnergyBayonet ? 105 : (isLavaAxe ? 78 : 54);
+        : Math.max(1, Math.round((axe ? axe.dmg * (isExcalibur ? 2.1 : (isLavaAxe ? 1.45 : 1.05)) : 14) * lvAtkMult(save.level) * (isDemonCursed() ? 0.5 : 1)));
+      const reachX = isExcalibur ? 135 : (isEnergyBayonet ? 105 : (isLavaAxe ? 78 : 64));
 
       for (let i = enemies.length - 1; i >= 0; i--) {
         const e = enemies[i];
-        if (Math.abs((e.x + e.w * 0.5) - hitX) < reachX + e.w * 0.4 && Math.abs((e.y + e.h * 0.5) - cy) < 64 + e.h * 0.4) {
-          hitEnemy(e, dmg, isEnergyBayonet || isLavaAxe, player.facing * (isEnergyBayonet ? 380 : 260));
+        if (Math.abs((e.x + e.w * 0.5) - hitX) < reachX + e.w * 0.4 && Math.abs((e.y + e.h * 0.5) - cy) < 68 + e.h * 0.4) {
+          hitEnemy(e, dmg, isExcalibur || isEnergyBayonet || isLavaAxe, player.facing * (isExcalibur ? 420 : (isEnergyBayonet ? 380 : 260)));
           if (isLavaAxe && e.hp > 0) {
             const burn = Math.round(dmg * 0.35);
             e.hp -= burn;
             floatText(e.x + e.w * 0.5, e.y - 26, `🔥 화염 -${formatNum(burn)}`, '#fb923c', 15);
           }
-          if (e.hp <= 0) killEnemy(i);
+          if (e.hp <= 0) killEnemy(i, isIronSwordHit ? 'iron_sword' : '');
         }
       }
       if (currentZone === 'wild') {
@@ -2786,23 +3174,71 @@
       floatText(e.x + e.w * 0.5, e.y - 8, isCrit ? `💥 ${formatNum(dmg)}!` : `${formatNum(dmg)}`, isCrit ? '#fde047' : '#ffffff', isCrit ? 20 : 16);
     }
 
-    function checkQuestKillProgress(mobType) {
-      if (!save.questActive) return;
-      const q = CHIEF_QUESTS[save.questStep || 0];
-      if (!q) return;
-      const hit =
-        (q.kind === 'kill_any') ||
-        (q.kind === 'kill_angel' && mobType === 'angel') ||
-        (q.kind === 'kill_black_dragon' && mobType === 'black_dragon');
-      if (hit && save.questProg < q.target) {
-        save.questProg++;
-        if (save.questProg === q.target) {
-          showToast(`📜 퀘스트 목표 달성! 시작의 마을 [👴 마을 촌장]에게 보상을 받으세요!`);
-        }
+    function scareFarmBird(bd) {
+      if (bd.scared) return;
+      bd.scared = true;
+      bd.respawnT = 9.0;
+      bd.vx = (bd.x >= player.x ? 1 : -1) * 340;
+      bd.vy = -260;
+      SFX.pickup();
+      spawnParticles(bd.x, bd.y, 10, '#1e293b', 190, 4, 180);
+      floatText(bd.x, bd.y - 16, '🐦 까악! (쫓아냄!)', '#fde047', 15);
+      if (save.arthurActive && save.arthurStep === 0 && (save.arthurProg || 0) < 5) {
+        save.arthurProg = (save.arthurProg || 0) + 1;
+        writeSave(false);
+        if (save.arthurProg >= 5) showToast('🤠 갈대밭 새 5마리 쫓아내기 완료! 아서 모건에게 보고하세요!');
       }
     }
 
-    function killEnemy(idx) {
+    function checkQuestKillProgress(mobType, weaponTag = '') {
+      if (save.questActive) {
+        const q = CHIEF_QUESTS[save.questStep || 0];
+        if (q) {
+          const hit = (q.kind === 'kill_any') || (q.kind === 'kill_angel' && mobType === 'angel') || (q.kind === 'kill_black_dragon' && mobType === 'black_dragon');
+          if (hit && save.questProg < q.target) {
+            save.questProg++;
+            if (save.questProg === q.target) showToast('📜 촌장 퀘스트 목표 달성! [👴 마을 촌장]에게 보상을 받으세요!');
+          }
+        }
+      }
+      if (save.grandpaActive) {
+        const gq = GRANDPA_QUESTS[save.grandpaStep || 0];
+        if (gq) {
+          const hit =
+            (gq.kind === 'kill_eraser' && mobType === 'eraser') ||
+            (gq.kind === 'kill_rabbit_deer' && (mobType === 'rabbit' || mobType === 'deer')) ||
+            (gq.kind === 'kill_mush_gator' && (mobType === 'mushroom' || mobType === 'alligator'));
+          if (hit && save.grandpaProg < gq.target) {
+            save.grandpaProg++;
+            if (save.grandpaProg === gq.target) showToast('📖 할아버지 퀘스트 완료! 들판의 [📖 책 읽는 할아버지]에게 보고하세요!');
+          }
+        }
+      }
+      if (save.stickActive) {
+        const sq = STICKMAN_QUESTS[save.stickStep || 0];
+        if (sq) {
+          const hit =
+            (sq.kind === 'kill_eraser' && mobType === 'eraser') ||
+            (sq.kind === 'kill_mush_lady' && (mobType === 'mushroom' || mobType === 'ladybug')) ||
+            (sq.kind === 'kill_lava_elk' && (mobType === 'lavagolem' || mobType === 'elk'));
+          if (hit && save.stickProg < sq.target) {
+            save.stickProg++;
+            if (save.stickProg === sq.target) showToast('🧍 졸라맨 퀘스트 완료! 금문교의 [🧍 졸라맨 남자]에게 보고하세요!');
+          }
+        }
+      }
+      if (save.arthurActive && save.arthurStep === 3 && mobType === 'debt_collector') {
+        save.arthurProg = 1;
+        showBanner('🏆 사채업자 결투 승리!', '농부 아서 모건에게 돌아가 결투 승리를 보고하세요!', 3.0);
+        SFX.levelup();
+      }
+      if (save.gladActive && save.gladStep === 0 && weaponTag === 'iron_sword' && (save.gladProg || 0) < 5) {
+        save.gladProg = (save.gladProg || 0) + 1;
+        if (save.gladProg >= 5) showToast('⚔️ 철 검 5마리 처치 완료! 고대 검투사에게 돌아가세요!');
+      }
+    }
+
+    function killEnemy(idx, weaponTag = '') {
       const e = enemies[idx];
       if (!e) return;
       if (e.isGateBoss) {
@@ -2842,7 +3278,7 @@
       }
       enemies.splice(idx, 1);
       save.kills++;
-      checkQuestKillProgress(e.type);
+      checkQuestKillProgress(e.type, weaponTag);
 
       const cx = e.x + e.w * 0.5, cy = e.y + e.h * 0.5;
       spawnParticles(cx, cy, 16, '#fbbf24', 260, 5, 420);
@@ -2913,7 +3349,7 @@
     }
 
     function damagePlayer(rawDmg, fromX, attackerName = '', attackerKey = '', ignoreDef = false) {
-      if (player.invuln > 0 || ZONES[currentZone].safe) return;
+      if (player.invuln > 0 || isSafeSpot()) return;
       if (player.immortalTimer > 0) {
         floatText(player.x + player.w * 0.5, player.y - 16, '✨ 무적!', '#fef08a', 16);
         return;
@@ -2933,7 +3369,7 @@
           if (account.mode === 'online') sendChat(`🔥 [PVP] ${attackerName}님이 ${account.nick}님을 처치해 💎 다이아 1개를 획득했습니다!`, true);
         }
         showToast('💀 쓰러졌습니다! 시작의 마을에서 체력을 회복합니다.');
-        enterZone('town', 1140);
+        enterZone('town', 6690);
       }
       updateHUD();
     }
@@ -3132,9 +3568,28 @@
       const hintBtn = document.getElementById('interact-hint');
       if (currentZone === 'town') {
         let near = null;
-        for (const n of TOWN_NPCS) { if (Math.abs(cx - n.x) < 82) { near = n; break; } }
-        if (near) { hintBtn.textContent = `[F] ${near.name}`; hintBtn.dataset.npc = near.id; hintBtn.classList.add('show'); }
-        else { hintBtn.classList.remove('show'); hintBtn.dataset.npc = ''; }
+        for (const n of TOWN_NPCS) { if (Math.abs(cx - n.x) < 84) { near = n; break; } }
+        let nearPlot = -1;
+        if (!near && save.arthurActive && save.arthurStep === 1) {
+          FARM_PLOTS.forEach((px, idx) => {
+            if (!save.farmWatered?.[idx] && Math.abs(cx - px) < 56) nearPlot = idx;
+          });
+        }
+        const nearMyPlot = !near && nearPlot < 0 && Math.abs(cx - PLAYER_PLOT_X) < 66 && (save.arthurActive && save.arthurStep === 2);
+        if (near) {
+          hintBtn.textContent = `[F] ${near.name}`; hintBtn.dataset.npc = near.id; hintBtn.classList.add('show');
+        } else if (nearPlot >= 0) {
+          hintBtn.textContent = `[F] 💧 아서 농장 ${nearPlot + 1}번 밭에 물주기`; hintBtn.dataset.npc = `water:${nearPlot}`; hintBtn.classList.add('show');
+        } else if (nearMyPlot) {
+          const stg = save.playerPlantStage || 0;
+          hintBtn.textContent = stg === 0
+            ? '[F] 🌱 식물 키트 심기 (가방 사용 가능)'
+            : (stg < 4 ? `[F] 💧 내 작물 돌보기 (${stg}/3)` : '🌻 황금 작물 완성! 아서에게 보고하세요');
+          hintBtn.dataset.npc = 'my_plant';
+          hintBtn.classList.add('show');
+        } else {
+          hintBtn.classList.remove('show'); hintBtn.dataset.npc = '';
+        }
       } else {
         let nearDoor = null;
         if (currentZone === 'wild') {
@@ -3158,7 +3613,13 @@
       // 던전 / 거대 가고일 클리어 후 자동 마을 귀환
       if (dungeonExitTimer > 0) {
         dungeonExitTimer -= dt;
-        if (dungeonExitTimer <= 0 && (ZONES[currentZone].isDungeon || ZONES[currentZone].isGateBoss)) enterZone('town', 1140);
+        if (dungeonExitTimer <= 0 && (ZONES[currentZone].isDungeon || ZONES[currentZone].isGateBoss)) enterZone('town', 6690);
+      }
+
+      // 마을 안전 구역 복귀 시 체력 자동 회복
+      if (isSafeSpot() && player.hp < player.maxHp) {
+        player.hp = player.maxHp;
+        updateHUD();
       }
 
       // ☄️ 마계 전투 중 악마 운석 낙하 (맞으면 최대 체력 50% 감소!)
@@ -3193,9 +3654,47 @@
         }
       }
 
-      // 몬스터 리스폰 & AI
-      if (!z.safe) {
-        if (!z.isDungeon && !z.isGateBoss && enemies.length < z.maxEnemies) {
+      // 몬스터 리스폰 & AI (시작의 마을 왼쪽 들판에서도 드문 확률로 지우개 출현!)
+      if (!z.safe || currentZone === 'town') {
+        if (currentZone === 'town') {
+          // 갈대 들판 까마귀 새 떼 이동 & 리스폰
+          farmBirds.forEach(bd => {
+            if (bd.scared) {
+              bd.x += bd.vx * dt; bd.y += (bd.vy || -220) * dt;
+              bd.respawnT -= dt;
+              if (bd.respawnT <= 0) {
+                bd.scared = false;
+                bd.x = 8150 + Math.random() * 1650;
+                bd.y = bd.baseY;
+                bd.vx = (Math.random() < 0.5 ? -1 : 1) * (58 + Math.random() * 45);
+              }
+            } else {
+              bd.x += bd.vx * dt;
+              bd.y = bd.baseY + Math.sin(worldTime * 5 + bd.phase) * 14;
+              if (bd.x < TOWN_VILLAGE_END + 120) bd.vx = Math.abs(bd.vx);
+              if (bd.x > TOWN_REED_END - 120) bd.vx = -Math.abs(bd.vx);
+            }
+          });
+          // 3배 넓어진 왼쪽 들판 희귀 지우개 출현 (최대 4마리)
+          const fieldErasers = enemies.filter(e => e.type === 'eraser').length;
+          if (fieldErasers < 4) {
+            townRareTimer -= dt;
+            if (townRareTimer <= 0) {
+              townRareTimer = 7 + Math.random() * 6;
+              if (Math.random() < 0.5) {
+                const tpl = ZONES.eraser.mobs[Math.random() < 0.75 ? 0 : 1];
+                let sx = TOWN_BRIDGE_END + 180 + Math.random() * (TOWN_VILLAGE_X - TOWN_BRIDGE_END - 420);
+                if (Math.abs(sx - player.x) < 220) sx = TOWN_BRIDGE_END + 300;
+                enemies.push({
+                  ...tpl, name: `들판 ${tpl.name}`,
+                  x: sx, y: GROUND_Y - tpl.h, vx: 0, vy: 0,
+                  maxHp: tpl.hp, dir: Math.random() < 0.5 ? -1 : 1,
+                  wanderT: 1.5 + Math.random() * 2, hopCd: 1, aggro: false, atkCd: 0.7, flash: 0, seed: Math.random() * 10
+                });
+              }
+            }
+          }
+        } else if (!z.isDungeon && !z.isGateBoss && enemies.length < z.maxEnemies) {
           respawnTimer -= dt;
           if (respawnTimer <= 0) { spawnMobInZone(z); respawnTimer = 1.5; }
         }
@@ -3222,16 +3721,18 @@
           e.vy += 1350 * dt;
           e.x += e.vx * dt; e.y += e.vy * dt;
           if (e.y + e.h >= GROUND_Y) { e.y = GROUND_Y - e.h; e.vy = 0; }
-          if (e.x < 40) { e.x = 40; e.dir = 1; }
-          if (e.x > worldW - e.w - 40) { e.x = worldW - e.w - 40; e.dir = -1; }
+          const minMobX = currentZone === 'town' ? (e.isDuelBoss ? (TOWN_VILLAGE_END + 120) : (TOWN_BRIDGE_END + 50)) : 40;
+          const maxMobX = currentZone === 'town' ? (e.isDuelBoss ? (TOWN_REED_END - e.w - 80) : (TOWN_VILLAGE_X - e.w - 70)) : (worldW - e.w - 40);
+          if (e.x < minMobX) { e.x = minMobX; e.dir = 1; }
+          if (e.x > maxMobX) { e.x = maxMobX; e.dir = -1; }
 
           if (dist < (e.w + player.w) * 0.45 && Math.abs((player.y + player.h * 0.5) - (e.y + e.h * 0.5)) < (e.h + player.h) * 0.46 && e.atkCd <= 0) {
             e.atkCd = 0.9;
             damagePlayer(e.dmg, e.x + e.w * 0.5);
           }
 
-          // 던전 보스 원거리 탄막 공격 (+ 체력 50% 이하 분노 패턴)
-          if (e.isDungeonBoss && (!myPartyId || isPartyHost())) {
+          // 던전 보스 & 사채업자 결투 원거리 공격
+          if ((e.isDungeonBoss || (e.isDuelBoss && dist < 640)) && (!myPartyId || isPartyHost() || e.isDuelBoss)) {
             const enraged = (e.hp / e.maxHp) <= 0.5;
             e.rCd = (e.rCd || 1.8) - dt;
             if (e.rCd <= 0) {
@@ -3299,6 +3800,16 @@
                 else if (st.ownerKey !== getMySessionKey()) damageStructure(st.id, Math.max(12, Math.round(b.dmg * 0.4)));
                 removeB = true; break;
               }
+            }
+          }
+        }
+
+        // 갈대 들판 까마귀 새 쫓아내기 (총알 명중)
+        if (!removeB && currentZone === 'town' && b.fromPlayer && farmBirds.length) {
+          for (const bd of farmBirds) {
+            if (!bd.scared && Math.hypot(b.x - bd.x, b.y - bd.y) < 34) {
+              scareFarmBird(bd);
+              removeB = true; break;
             }
           }
         }
@@ -3739,8 +4250,41 @@
         }
       }
 
-      ctx.fillStyle = z.ground[0]; ctx.fillRect(0, GROUND_Y, W, 20);
-      ctx.fillStyle = z.ground[1]; ctx.fillRect(0, GROUND_Y + 20, W, H - GROUND_Y - 20);
+      if (currentZone === 'town') {
+        const drawTownGround = (x1, x2, topC, botC) => {
+          const sx1 = Math.max(0, x1 - camX), sx2 = Math.min(W, x2 - camX);
+          if (sx2 <= sx1) return;
+          ctx.fillStyle = topC; ctx.fillRect(sx1, GROUND_Y, sx2 - sx1, 20);
+          ctx.fillStyle = botC; ctx.fillRect(sx1, GROUND_Y + 20, sx2 - sx1, H - GROUND_Y - 20);
+        };
+        // 0~1450: 금문교 다리 상판 + 아래 반짝이는 바다
+        const bx1 = Math.max(0, 0 - camX), bx2 = Math.min(W, TOWN_BRIDGE_END - camX);
+        if (bx2 > bx1) {
+          const sea = ctx.createLinearGradient(0, GROUND_Y + 22, 0, H);
+          sea.addColorStop(0, '#0284c7'); sea.addColorStop(1, '#082f49');
+          ctx.fillStyle = sea; ctx.fillRect(bx1, GROUND_Y + 22, bx2 - bx1, H - GROUND_Y - 22);
+          ctx.fillStyle = 'rgba(224, 242, 254, 0.45)';
+          for (let wx = 40; wx < TOWN_BRIDGE_END; wx += 95) {
+            const sx = wx + Math.sin(worldTime * 2 + wx) * 14 - camX;
+            if (sx > bx1 && sx < bx2 - 30) ctx.fillRect(sx, GROUND_Y + 54 + (wx % 3) * 20, 34, 4);
+          }
+          ctx.fillStyle = '#334155'; ctx.fillRect(bx1, GROUND_Y, bx2 - bx1, 16);
+          ctx.fillStyle = '#b91c1c'; ctx.fillRect(bx1, GROUND_Y + 14, bx2 - bx1, 14);
+          ctx.fillStyle = '#fde047';
+          for (let rx = 20; rx < TOWN_BRIDGE_END; rx += 54) {
+            const sx = rx - camX;
+            if (sx > bx1 && sx < bx2 - 22) ctx.fillRect(sx, GROUND_Y + 6, 24, 3);
+          }
+        }
+        // 1450~5650: 대들판(3배) / 5650~8000: 시작의 마을 / 8000~10000: 갈대 들판 / 10000~11200: 고대 검투장
+        drawTownGround(TOWN_BRIDGE_END, TOWN_VILLAGE_X, '#4ade80', '#15803d');
+        drawTownGround(TOWN_VILLAGE_X, TOWN_VILLAGE_END, '#64748b', '#334155');
+        drawTownGround(TOWN_VILLAGE_END, TOWN_REED_END, '#a16207', '#713f12');
+        drawTownGround(TOWN_REED_END, worldW, '#d6d3d1', '#78716c');
+      } else {
+        ctx.fillStyle = z.ground[0]; ctx.fillRect(0, GROUND_Y, W, 20);
+        ctx.fillStyle = z.ground[1]; ctx.fillRect(0, GROUND_Y + 20, W, H - GROUND_Y - 20);
+      }
 
       ambientFlakes.forEach(fl => {
         ctx.fillStyle = currentZone === 'lavagolem' ? 'rgba(251,146,60,0.75)' : (currentZone === 'elk' ? 'rgba(255,255,255,0.88)' : 'rgba(255,255,255,0.5)');
@@ -3749,13 +4293,149 @@
     }
 
     function drawTownBuildings() {
-      drawVillageHouse(380,  220, 160, '#78350f', '#ca8a04', '👴 마을 촌장 관저');
-      drawVillageHouse(810,  220, 155, '#92400e', '#059669', '💰 사냥품 매입소');
-      drawVillageHouse(1270, 220, 168, '#3f3f46', '#dc2626', '⚒️ 마을 대장간');
-      drawVillageHouse(1750, 220, 165, '#475569', '#b45309', '🔫 총포상 & 갑옷점');
-      [260, 700, 1150, 1620, 2120].forEach(lx => {
+      // 1) 🌉 0~1450: 금문교 스타일 붉은 현수교 (주탑 2개 + 현수 케이블 + 난간)
+      const t1 = 360, t2 = 1100, towerTop = 105;
+      ctx.save();
+      // 주 현수 케이블 (부드러운 포물선)
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.moveTo(0, GROUND_Y - 8); ctx.quadraticCurveTo(180, GROUND_Y - 60, t1, towerTop + 18); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(t1, towerTop + 18); ctx.quadraticCurveTo((t1 + t2) * 0.5, GROUND_Y - 16, t2, towerTop + 18); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(t2, towerTop + 18); ctx.quadraticCurveTo(1275, GROUND_Y - 60, TOWN_BRIDGE_END, GROUND_Y - 8); ctx.stroke();
+
+      // 수직 현수 로프 (주 케이블 → 다리 상판)
+      ctx.strokeStyle = 'rgba(220, 38, 38, 0.72)'; ctx.lineWidth = 2.2;
+      const quadY = (t, y0, yc, y1) => (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * yc + t * t * y1;
+      for (let x = 45; x < TOWN_BRIDGE_END - 20; x += 45) {
+        let cy = GROUND_Y - 20;
+        if (x < t1) cy = quadY(x / t1, GROUND_Y - 8, GROUND_Y - 60, towerTop + 18);
+        else if (x <= t2) cy = quadY((x - t1) / (t2 - t1), towerTop + 18, GROUND_Y - 16, towerTop + 18);
+        else cy = quadY((x - t2) / (TOWN_BRIDGE_END - t2), towerTop + 18, GROUND_Y - 60, GROUND_Y - 8);
+        ctx.beginPath(); ctx.moveTo(x, cy); ctx.lineTo(x, GROUND_Y); ctx.stroke();
+      }
+      // 붉은 주탑 2개
+      [t1, t2].forEach(tx => {
+        ctx.fillStyle = '#c2410c'; ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 2.5;
+        ctx.fillRect(tx - 24, towerTop, 16, GROUND_Y - towerTop + 95); ctx.strokeRect(tx - 24, towerTop, 16, GROUND_Y - towerTop + 95);
+        ctx.fillRect(tx + 8,  towerTop, 16, GROUND_Y - towerTop + 95); ctx.strokeRect(tx + 8,  towerTop, 16, GROUND_Y - towerTop + 95);
+        [towerTop + 28, towerTop + 135, towerTop + 245, towerTop + 345].forEach(by => {
+          ctx.fillStyle = '#ea580c'; ctx.fillRect(tx - 24, by, 48, 16); ctx.strokeRect(tx - 24, by, 48, 16);
+        });
+      });
+      // 다리 난간
+      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(0, GROUND_Y - 26); ctx.lineTo(TOWN_BRIDGE_END, GROUND_Y - 26); ctx.stroke();
+      for (let x = 20; x <= TOWN_BRIDGE_END; x += 40) {
+        ctx.beginPath(); ctx.moveTo(x, GROUND_Y - 26); ctx.lineTo(x, GROUND_Y); ctx.stroke();
+      }
+      ctx.restore();
+
+      const animT = performance.now() * 0.001;
+      // 2) 🌾 1450~5650: 3배 확장된 광활한 들판 (들꽃 · 초원 나무 · 할아버지 벤치)
+      for (let fx = 1520; fx < TOWN_VILLAGE_X - 60; fx += 110) {
+        if (fx < camX - 40 || fx > camX + W + 40) continue;
+        ctx.fillStyle = '#16a34a'; ctx.fillRect(fx, GROUND_Y - 12, 3, 12);
+        ctx.fillStyle = fx % 3 === 0 ? '#fde047' : (fx % 2 === 0 ? '#f472b6' : '#ffffff');
+        ctx.beginPath(); ctx.arc(fx + 1.5, GROUND_Y - 14, 4.5, 0, 6.28); ctx.fill();
+      }
+      [1950, 2650, 3380, 4350, 5120].forEach(tx => {
+        if (tx < camX - 100 || tx > camX + W + 100) return;
+        ctx.fillStyle = '#78350f'; ctx.fillRect(tx - 11, GROUND_Y - 165, 22, 165);
+        ctx.fillStyle = '#15803d';
+        ctx.beginPath(); ctx.arc(tx, GROUND_Y - 185, 62, 0, 6.28); ctx.arc(tx - 40, GROUND_Y - 160, 40, 0, 6.28); ctx.arc(tx + 40, GROUND_Y - 160, 40, 0, 6.28); ctx.fill();
+      });
+      ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+      ctx.fillRect(3416, GROUND_Y - 22, 68, 9); ctx.strokeRect(3416, GROUND_Y - 22, 68, 9);
+      ctx.fillRect(3422, GROUND_Y - 13, 7, 13); ctx.fillRect(3470, GROUND_Y - 13, 7, 13);
+
+      // 마을 좌/우 경계 표지판
+      [
+        { x: TOWN_VILLAGE_X, txt: '◀ 대들판 · 금문교 | 마을 ▶' },
+        { x: TOWN_VILLAGE_END, txt: '◀ 시작의 마을 | 갈대 들판 ▶' },
+        { x: TOWN_REED_END, txt: '◀ 갈대 들판 | ⚔️ 검투장 ▶' }
+      ].forEach(sg => {
+        ctx.fillStyle = '#78350f'; ctx.fillRect(sg.x - 4, GROUND_Y - 78, 8, 78);
+        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(sg.x - 76, GROUND_Y - 104, 152, 30, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fde047'; ctx.font = 'bold 10.5px Pretendard, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(sg.txt, sg.x, GROUND_Y - 85);
+      });
+
+      // 3) 🏘️ 5650~8000: 시작의 마을 본체 건물 4채 & 가로등
+      drawVillageHouse(5930, 220, 160, '#78350f', '#ca8a04', '👴 마을 촌장 관저');
+      drawVillageHouse(6360, 220, 155, '#92400e', '#059669', '💰 사냥품 매입소');
+      drawVillageHouse(6820, 220, 168, '#3f3f46', '#dc2626', '⚒️ 마을 대장간');
+      drawVillageHouse(7300, 220, 165, '#475569', '#b45309', '🔫 총포상 & 갑옷점');
+      [5810, 6250, 6700, 7170, 7670].forEach(lx => {
         ctx.fillStyle = '#1e293b'; ctx.fillRect(lx - 4, GROUND_Y - 135, 8, 135);
         ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(lx, GROUND_Y - 140, 10, 0, 6.28); ctx.fill();
+      });
+
+      // 4) 🌾 8000~10000: 갈대 들판 + 아서 모건의 농장 & 밭 & 내 화분 + 까마귀 떼
+      for (let rx = TOWN_VILLAGE_END + 30; rx < TOWN_REED_END - 20; rx += 26) {
+        if (rx < camX - 40 || rx > camX + W + 40) continue;
+        if (rx > 8520 && rx < 9230) continue;
+        const sway = Math.sin(animT * 2.4 + rx * 0.03) * 7;
+        const rh = 44 + (rx % 3) * 14;
+        ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(rx, GROUND_Y); ctx.quadraticCurveTo(rx + sway * 0.5, GROUND_Y - rh * 0.6, rx + sway, GROUND_Y - rh); ctx.stroke();
+        ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.ellipse(rx + sway, GROUND_Y - rh, 3.2, 8, 0.2, 0, 6.28); ctx.fill();
+      }
+      drawVillageHouse(8860, 200, 145, '#78350f', '#9a3412', '🤠 아서 모건의 농장');
+
+      FARM_PLOTS.forEach((px, idx) => {
+        const wet = !!save.farmWatered?.[idx];
+        ctx.fillStyle = wet ? '#451a03' : '#78350f'; ctx.strokeStyle = wet ? '#38bdf8' : '#a16207'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(px - 34, GROUND_Y - 12, 68, 14, 5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = wet ? '#22c55e' : '#eab308';
+        ctx.beginPath(); ctx.arc(px - 12, GROUND_Y - 18, wet ? 10 : 6, 0, 6.28); ctx.arc(px + 12, GROUND_Y - 18, wet ? 10 : 6, 0, 6.28); ctx.fill();
+        ctx.fillStyle = wet ? '#7dd3fc' : '#fde047'; ctx.font = 'bold 10px Pretendard, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(wet ? '💧 촉촉함' : '🌱 물 필요', px, GROUND_Y - 34);
+      });
+
+      {
+        const stg = save.playerPlantStage || 0;
+        ctx.fillStyle = '#451a03'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.roundRect(PLAYER_PLOT_X - 38, GROUND_Y - 14, 76, 16, 6); ctx.fill(); ctx.stroke();
+        if (stg >= 1) {
+          const sh = stg * 14;
+          ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(PLAYER_PLOT_X, GROUND_Y - 12); ctx.lineTo(PLAYER_PLOT_X, GROUND_Y - 12 - sh); ctx.stroke();
+          if (stg >= 2) {
+            ctx.fillStyle = '#4ade80';
+            ctx.beginPath(); ctx.ellipse(PLAYER_PLOT_X - 10, GROUND_Y - 14 - sh * 0.5, 9, 4.5, -0.4, 0, 6.28); ctx.ellipse(PLAYER_PLOT_X + 10, GROUND_Y - 14 - sh * 0.5, 9, 4.5, 0.4, 0, 6.28); ctx.fill();
+          }
+          if (stg >= 4) {
+            ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(PLAYER_PLOT_X, GROUND_Y - 14 - sh, 13, 0, 6.28); ctx.fill(); ctx.stroke();
+          }
+        }
+        ctx.fillStyle = '#fde047'; ctx.font = 'bold 10.5px Pretendard, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(stg === 0 ? '🌱 내 빈 텃밭' : (stg >= 4 ? '🌻 황금 작물 완성!' : `🌿 성장 ${stg}/3`), PLAYER_PLOT_X, GROUND_Y - 76);
+      }
+
+      farmBirds.forEach(bd => {
+        if (bd.x < camX - 60 || bd.x > camX + W + 60) return;
+        const flap = Math.sin(animT * (bd.scared ? 24 : 11) + bd.phase) * 10;
+        ctx.save(); ctx.translate(bd.x, bd.y);
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-16, flap); ctx.quadraticCurveTo(-6, -10, 0, 0); ctx.quadraticCurveTo(6, -10, 16, flap); ctx.stroke();
+        ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(bd.vx >= 0 ? 7 : -7, 1, 3, 0, 6.28); ctx.fill();
+        ctx.restore();
+      });
+
+      // 5) 🏛️ 10000~11200: 고대 검투장 유적 (콜로세움 아치 + 땅에 꽂힌 옛 검들)
+      for (let ax = TOWN_REED_END + 110; ax < worldW - 80; ax += 220) {
+        if (ax < camX - 160 || ax > camX + W + 160) continue;
+        ctx.fillStyle = '#a8a29e'; ctx.strokeStyle = '#44403c'; ctx.lineWidth = 2.5;
+        ctx.fillRect(ax - 75, GROUND_Y - 190, 26, 190); ctx.strokeRect(ax - 75, GROUND_Y - 190, 26, 190);
+        ctx.fillRect(ax + 49, GROUND_Y - 190, 26, 190); ctx.strokeRect(ax + 49, GROUND_Y - 190, 26, 190);
+        ctx.fillRect(ax - 82, GROUND_Y - 210, 164, 24); ctx.strokeRect(ax - 82, GROUND_Y - 210, 164, 24);
+      }
+      [10240, 10430, 10910, 11050].forEach(sx => {
+        ctx.save(); ctx.translate(sx, GROUND_Y); ctx.rotate(sx % 2 ? 0.18 : -0.18);
+        ctx.fillStyle = '#94a3b8'; ctx.fillRect(-3, -44, 6, 44);
+        ctx.fillStyle = '#78350f'; ctx.fillRect(-12, -46, 24, 5); ctx.fillRect(-3, -60, 6, 14);
+        ctx.restore();
       });
     }
 
@@ -3908,8 +4588,34 @@
     }
 
     function drawTownNpcs() {
+      const animT = performance.now() * 0.001;
       TOWN_NPCS.forEach(n => {
-        ctx.save(); ctx.translate(n.x, GROUND_Y);
+        const isTalking = (talkingNpcId === n.id);
+        const hopY = isTalking ? -Math.abs(Math.sin(animT * 9)) * 9 : Math.sin(animT * 2.6 + n.x) * 1.5;
+        const swayX = isTalking ? Math.sin(animT * 7) * 4 : 0;
+        ctx.save(); ctx.translate(n.x + swayX, GROUND_Y + hopY);listEl.querySelectorAll('[data-sfill]').forEach(btn => {
+        btn.onclick = () => {
+          const r = BLACKSMITH_RECIPES.find(x => x.id === btn.dataset.sfill);
+          if (!r) return;
+          smithDraft = {};
+          for (const [k, v] of Object.entries(r.mats)) {
+            const have = save.inventory[k] || 0;
+            if (have > 0) smithDraft[k] = Math.min(have, v);
+          }
+          smithUse1Eok = (r.gold || 0) > 0;
+          renderBlacksmithUI();
+        };
+      });
+      if (save.ownedDemonNecklace) {
+        const eqD = save.equippedNecklace === 'demon';
+        listEl.innerHTML += `<div class="recipe-row ready" style="border-color:#c084fc;">
+          <div style="flex:1; min-width:210px;">
+            <div style="font-size:14px; font-weight:900; color:#f5d0fe;">😈 악마 목걸이 (거대 가고일 처치 보상)</div>
+            <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">장착 시 체력 +20% · 골드 수입 +20% · 경험치 수입 +20%!</div>
+          </div>
+          <button class="nav-btn ${eqD ? 'accent' : 'blue'}" data-stoggle="demon_necklace">${eqD ? '✓ 악마 목걸이 장착 중' : '악마 목걸이 장착'}</button>
+        </div>`;
+      }
         if (n.id === 'portal' || n.id === 'wild_portal') {
           const isWild = n.id === 'wild_portal';
           ctx.fillStyle = '#78350f'; ctx.fillRect(-5, -86, 10, 86);
@@ -3918,6 +4624,77 @@
           ctx.beginPath(); ctx.roundRect(-72, -118, 144, 42, 9); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Pretendard, sans-serif'; ctx.textAlign = 'center';
           ctx.fillText(isWild ? '◀ 🔥 자유 PVP 야생' : '🗺️ 사냥터 출구 ▶', 0, -93);
+        } else if (n.id === 'stickman') {
+          // 🧍 진짜 졸라맨(스틱맨) 외형!
+          const wave = Math.sin(worldTime * 4) * 5;
+          ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, -46); ctx.lineTo(0, -18);
+          ctx.moveTo(0, -38); ctx.lineTo(-16, -26 + wave);
+          ctx.moveTo(0, -38); ctx.lineTo(16, -26 - wave);
+          ctx.moveTo(0, -18); ctx.lineTo(-12, 0);
+          ctx.moveTo(0, -18); ctx.lineTo(12, 0);
+          ctx.stroke();
+          ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 3.2;
+          ctx.stroke();
+          ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.arc(0, -56, 11, 0, 6.28); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath(); ctx.arc(-4, -57, 1.8, 0, 6.28); ctx.arc(4, -57, 1.8, 0, 6.28); ctx.fill();
+          ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(9, -62, 2.5, 0, 6.28); ctx.fill();
+          ctx.fillStyle = '#fde047'; ctx.font = 'bold 12px Pretendard, sans-serif'; ctx.textAlign = 'center';
+          ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+          ctx.strokeText(n.name, 0, -82); ctx.fillText(n.name, 0, -82);
+          ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 10px Pretendard, sans-serif';
+          ctx.fillText(n.sub, 0, -70);
+        } else if (n.id === 'book_grandpa') {
+          // 📖 책 읽는 할아버지 외형 (안경 · 흰 수염 · 펼쳐진 책)
+          ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.roundRect(-20, -54, 40, 54, 9); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#e2e8f0';
+          ctx.beginPath(); ctx.roundRect(-18, -58, 36, 12, 6); ctx.fill(); // 흰 머리
+          ctx.beginPath(); ctx.moveTo(-10, -28); ctx.lineTo(0, -14); ctx.lineTo(10, -28); ctx.closePath(); ctx.fill(); // 흰 수염
+          ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.8;
+          ctx.strokeRect(-11, -41, 8, 7); ctx.strokeRect(3, -41, 8, 7); // 안경
+          // 펼쳐진 책
+          ctx.fillStyle = '#fef9c3'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(4, -20); ctx.lineTo(20, -25); ctx.lineTo(20, -8); ctx.lineTo(4, -4); ctx.lineTo(-10, -8); ctx.lineTo(-10, -25); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fde047'; ctx.font = 'bold 12px Pretendard, sans-serif'; ctx.textAlign = 'center';
+          ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+          ctx.strokeText(n.name, 0, -72); ctx.fillText(n.name, 0, -72);
+          ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 10px Pretendard, sans-serif';
+          ctx.fillText(n.sub, 0, -60);
+        } else if (n.id === 'arthur_farmer') {
+          // 🤠 농부 아서 모건 (카우보이 모자 · 멜빵 농부복 · 밀짚)
+          ctx.fillStyle = '#1e3a8a'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.roundRect(-20, -54, 40, 54, 9); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#92400e'; ctx.fillRect(-20, -54, 40, 24);
+          ctx.fillStyle = '#451a03'; ctx.fillRect(-28, -58, 56, 7);
+          ctx.beginPath(); ctx.roundRect(-16, -73, 32, 16, 5); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fff'; ctx.fillRect(-10, -40, 7, 9); ctx.fillRect(3, -40, 7, 9);
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(-7, -37, 3, 4); ctx.fillRect(6, -37, 3, 4);
+          ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(6, -28); ctx.lineTo(22, -22); ctx.stroke(); // 입에 문 밀짚
+          ctx.fillStyle = '#fde047'; ctx.font = 'bold 12px Pretendard, sans-serif'; ctx.textAlign = 'center';
+          ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+          ctx.strokeText(n.name, 0, -88); ctx.fillText(n.name, 0, -88);
+          ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 10px Pretendard, sans-serif';
+          ctx.fillText(n.sub, 0, -76);
+        } else if (n.id === 'gladiator') {
+          // ⚔️ 고대 검투사 (붉은 깃털 투구 · 망토 · 대검)
+          ctx.fillStyle = '#991b1b';
+          ctx.beginPath(); ctx.moveTo(-18, -48); ctx.lineTo(-34, -4); ctx.lineTo(-10, -8); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#64748b'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.roundRect(-21, -56, 42, 56, 9); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.ellipse(0, -64, 18, 9, 0, Math.PI, 0); ctx.fill(); // 투구 깃털
+          ctx.fillStyle = '#fde047'; ctx.fillRect(-13, -40, 26, 7);
+          ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+          ctx.fillRect(20, -60, 7, 46); ctx.strokeRect(20, -60, 7, 46); // 대검
+          ctx.fillStyle = '#fde047'; ctx.font = 'bold 12px Pretendard, sans-serif'; ctx.textAlign = 'center';
+          ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+          ctx.strokeText(n.name, 0, -84); ctx.fillText(n.name, 0, -84);
+          ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 10px Pretendard, sans-serif';
+          ctx.fillText(n.sub, 0, -72);
         } else {
           ctx.fillStyle = n.col; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
           ctx.beginPath(); ctx.roundRect(-20, -54, 40, 54, 9); ctx.fill(); ctx.stroke();
@@ -4135,7 +4912,7 @@
         ctx.strokeStyle = bc; ctx.lineWidth = 7;
         ctx.beginPath(); ctx.moveTo(dir * w * 0.25, -h * 0.68); ctx.quadraticCurveTo(dir * w * 0.65, -h * 0.85, dir * w * 0.56, -h * 1.16); ctx.stroke();
         ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(dir * w * 0.30, -h * 0.52, 4, 0, 6.28); ctx.fill();
-      } else if (e.type === 'outlaw') {
+      } else if (e.type === 'outlaw' || e.type === 'debt_collector') {
         const oc = hitCol || ['#92400e', '#374151', '#7f1d1d'][e.variant || 0];
         ctx.fillStyle = oc; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.roundRect(-w * 0.42, -h * 0.82, w * 0.84, h * 0.82, 9); ctx.fill(); ctx.stroke();
@@ -4176,7 +4953,22 @@
       ctx.save();
       ctx.scale(facing, 1);
       ctx.rotate(-0.45 + swingAmt * 1.5);
-      if (axe.id === 'lava_sword') {
+      if (axe.id === 'excalibur') {
+        // ⚔️ 엑스칼리버 (성스러운 황금 대검)
+        ctx.fillStyle = '#1e3a8a'; ctx.fillRect(-4, -12, 8, 22);
+        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2;
+        ctx.fillRect(-16, -15, 32, 7); ctx.strokeRect(-16, -15, 32, 7);
+        const eg = ctx.createLinearGradient(0, -78, 0, -15);
+        eg.addColorStop(0, '#ffffff'); eg.addColorStop(0.45, '#fef08a'); eg.addColorStop(1, '#eab308');
+        ctx.fillStyle = eg;
+        ctx.beginPath(); ctx.moveTo(-7, -15); ctx.lineTo(-9, -62); ctx.lineTo(0, -80); ctx.lineTo(9, -62); ctx.lineTo(7, -15); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (axe.id === 'iron_sword') {
+        // 🗡️ 검투사의 철 검
+        ctx.fillStyle = '#78350f'; ctx.fillRect(-3, -10, 6, 18);
+        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(-11, -13, 22, 5);
+        ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-5, -13); ctx.lineTo(-6, -50); ctx.lineTo(0, -62); ctx.lineTo(6, -50); ctx.lineTo(5, -13); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (axe.id === 'lava_sword') {
         // 🔥 용암 검 (도끼 1티어) 화염 대검 외형
         ctx.fillStyle = '#292524'; ctx.fillRect(-4, -12, 8, 22);
         ctx.fillStyle = '#f97316'; ctx.fillRect(-13, -14, 26, 6);
@@ -4278,12 +5070,38 @@
       ctx.restore();
     }
 
+    function drawBeetleWings(facing, air) {
+      const flap = Math.sin(worldTime * (air ? 34 : 14)) * (air ? 0.36 : 0.16);
+      ctx.save();
+      ctx.translate(-facing * 12, -36);
+      // 반짝이는 반투명 황금 속날개 2쌍
+      [-1, 1].forEach((side, idx) => {
+        ctx.save();
+        ctx.rotate(-facing * (0.45 + idx * 0.28) + side * flap);
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.55)';
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(-facing * 20, -4 + idx * 9, 23, 8.5, -facing * 0.25, 0, 6.28);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+      });
+      // 황금 갑각 겉날개 (딱지날개)
+      ctx.save();
+      ctx.rotate(-facing * 0.52 - facing * Math.abs(flap) * 0.4);
+      ctx.fillStyle = '#a16207'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(-facing * 15, -10, 18, 7.5, -facing * 0.35, 0, 6.28);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+      ctx.restore();
+    }
+
     function drawMyPlayer() {
       const cx = player.x + player.w * 0.5, by = player.y + player.h, cy = player.y + player.h * 0.48;
       const g = getGun(), axe = getAxe();
 
-      // 점선 조준선 (사냥터/야생에서 총기 모드일 때)
-      if (!ZONES[currentZone].safe && !buildMode && !axeMode) {
+      // 점선 조준선 (안전 마을 바깥에서 총기 모드일 때)
+      if (!isSafeSpot() && !buildMode && !axeMode) {
         ctx.save();
         ctx.strokeStyle = g.id === 'sniper_rifle' ? 'rgba(52, 211, 153, 0.6)' : 'rgba(255, 255, 255, 0.30)';
         ctx.lineWidth = g.id === 'sniper_rifle' ? 2.5 : 2; ctx.setLineDash([8, 8]);
@@ -4302,6 +5120,7 @@
       ctx.scale(player.scaleX, player.scaleY);
       if (player.invuln > 0 && Math.floor(worldTime * 20) % 2 === 0) ctx.globalAlpha = 0.55;
       const arm = getArmor();
+      if (arm && arm.id === 'beetle_armor') drawBeetleWings(player.facing, !player.onGround);
       const grd = ctx.createLinearGradient(-20, -player.h, 20, 0);
       grd.addColorStop(0, '#60a5fa'); grd.addColorStop(0.5, '#2563eb'); grd.addColorStop(1, '#1d4ed8');
       ctx.fillStyle = grd; ctx.strokeStyle = arm ? arm.trim : '#0c4a6e'; ctx.lineWidth = 2.5;
@@ -4386,6 +5205,7 @@
       ctx.fillStyle = 'rgba(0,0,0,0.25)';
       ctx.beginPath(); ctx.ellipse(cx, by + 3, 20, 5, 0, 0, 6.28); ctx.fill();
       ctx.translate(cx, by - 3);
+      if (arm && arm.id === 'beetle_armor') drawBeetleWings(op.f || 1, false);
       ctx.fillStyle = currentZone === 'wild' ? (ally ? '#10b981' : '#f43f5e') : '#0ea5e9';
       ctx.strokeStyle = arm ? arm.trim : '#e0f2fe'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.roundRect(-21, -56, 42, 56, 10); ctx.fill(); ctx.stroke();
@@ -4489,6 +5309,8 @@
     }
     function closeAllModals() {
       if (account.mode === 'none') return;
+      stopDialogType();
+      talkingNpcId = null;
       document.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('open'));
       paused = false;
     }
@@ -5014,90 +5836,157 @@
     }
     function idSafe(x) { return x; }
 
-    // ── 👴 마을 촌장 리얼 대화 퀘스트 모달 (직접 찾아가 수락 & 보상 수령) ──
-    function isQuestGoalDone(q) {
-      if (!q || !save.questActive) return false;
-      if (save.level < q.reqLv) return false;
-      if (q.kind === 'gargoyle_clear') return !!save.demonRealmUnlocked || (save.questProg || 0) >= 1;
-      return (save.questProg || 0) >= q.target;
+    // ── 🗣️ 5명 NPC 통합 생동감 대화 퀘스트 모달 (타자기 + 다중 대사 + 움직이는 NPC) ──
+    const NPC_QUEST_CFG = {
+      chief:         { name: '마을 촌장', head: '👴 마을 촌장 관저 · 퀘스트', icon: '👴', x: 6040,  list: CHIEF_QUESTS,    stepK: 'questStep',   actK: 'questActive',   progK: 'questProg',   where: '시작의 마을 [👴 마을 촌장]', finishMsg: '“허허, 자네는 내가 내준 모든 시련을 끝까지 해냈구먼! 이제 서버 최강의 전설을 써 내려가게나!”' },
+      book_grandpa:  { name: '책 읽는 할아버지', head: '📖 대들판의 책 읽는 할아버지 · 퀘스트', icon: '📖', x: 3450,  list: GRANDPA_QUESTS,  stepK: 'grandpaStep', actK: 'grandpaActive', progK: 'grandpaProg', where: '마을 왼쪽 대들판 [📖 책 읽는 할아버지]', finishMsg: '“허허, 덕분에 백과사전을 무사히 완성했네! 들판 바람이 참 시원하구먼.”' },
+      stickman:      { name: '졸라맨이 되어버린 남자', head: '🧍 금문교의 졸라맨 남자 · 퀘스트', icon: '🧍', x: 680,   list: STICKMAN_QUESTS, stepK: 'stickStep',   actK: 'stickActive',   progK: 'stickProg',   where: '들판 왼쪽 금문교 다리 [🧍 졸라맨 남자]', finishMsg: '“이제 졸라맨 인생도 나름 만족해! 바람만 너무 세게 안 불면 최고라니까!”' },
+      arthur_farmer: { name: '농부 아서 모건', head: '🤠 갈대 들판 · 농부 아서 모건', icon: '🤠', x: 8960,  list: ARTHUR_QUESTS,   stepK: 'arthurStep',  actK: 'arthurActive',  progK: 'arthurProg',  where: '마을 오른쪽 갈대 들판 [🤠 농부 아서 모건]', finishMsg: '“덕분에 이 갈대밭에 다시 평화가 찾아왔어. 언제든 쉬러 들르게, 친구여.”' },
+      gladiator:     { name: '고대 검투사', head: '⚔️ 고대 검투장 · 고대 검투사', icon: '⚔️', x: 10680, list: GLAD_QUESTS,     stepK: 'gladStep',    actK: 'gladActive',    progK: 'gladProg',    where: '갈대 들판 오른쪽 끝 [⚔️ 고대 검투사]', finishMsg: '“검의 영혼은 자네 안에서 계속 타오를 것이다! 엑스칼리버와 함께 영광을 누리거라!”' }
+    };
+
+    let dialogTypeTimer = null;
+    function stopDialogType() { if (dialogTypeTimer) { clearInterval(dialogTypeTimer); dialogTypeTimer = null; } }
+    function normalizeBeats(raw, defaultEmo = '💬') {
+      if (Array.isArray(raw)) return raw;
+      return [{ emo: defaultEmo, mood: 'talk', text: String(raw || '') }];
     }
 
-    function openChiefModal() {
+    function openChiefModal() { openNpcQuestModal('chief'); }
+
+    function openNpcQuestModal(npcId = 'chief', pageIdx = 0) {
+      stopDialogType();
+      talkingNpcId = npcId;
+      const cfg = NPC_QUEST_CFG[npcId] || NPC_QUEST_CFG.chief;
       const dlg = document.getElementById('chief-dialog-wrap');
       const box = document.getElementById('chief-quest-list');
+      const headEl = document.querySelector('#modal-chief .modal-head h2');
+      if (headEl) headEl.textContent = cfg.head;
       if (!dlg || !box) return;
-      const step = save.questStep || 0;
-      const curQ = CHIEF_QUESTS[step] || null;
-      const atChief = currentZone === 'town' && Math.abs((player.x + player.w * 0.5) - 490) < 210;
 
-      if (!curQ) {
-        dlg.innerHTML = `<div class="chief-dialog">
-          <div class="chief-portrait">👴</div>
-          <div style="flex:1;">
-            <div style="font-weight:900; color:var(--gold-hi); font-size:15px;">마을 촌장</div>
-            <div class="chief-speech">“허허, 자네는 내가 내준 모든 시련을 끝까지 해냈구먼! 이제 검은 용과 마계, 던전까지 자유롭게 누비며 서버 최강의 전설을 써 내려가게나!”</div>
-          </div>
-        </div>`;
-      } else {
-        const lvOk = save.level >= curQ.reqLv;
-        const doneGoal = isQuestGoalDone(curQ);
-        const speech = !lvOk
-          ? `“아직 다음 의뢰를 맡기엔 이르구먼! <b>Lv.${curQ.reqLv}</b>까지 실력을 키운 뒤 시작의 마을로 나를 찾아와 주게나.”`
-          : (!save.questActive ? curQ.intro : (doneGoal ? curQ.done : curQ.progress));
-        const progText = curQ.kind === 'gargoyle_clear'
-          ? (save.demonRealmUnlocked ? '거대 가고일 격파 완료!' : `악마 처치 ${Math.min(44, save.demonKills || 0)}/44 · 거대 가고일 미격파`)
-          : `진행도: ${Math.min(curQ.target, save.questProg || 0)} / ${curQ.target}`;
+      const step = save[cfg.stepK] || 0;
+      const active = !!save[cfg.actK];
+      const prog = save[cfg.progK] || 0;
+      const curQ = cfg.list[step] || null;
+      const atNpc = currentZone === 'town' && Math.abs((player.x + player.w * 0.5) - cfg.x) < 240;
 
-        let btnHtml = '';
-        if (!atChief) {
-          btnHtml = `<div style="font-size:12px; color:#fda4af; font-weight:800;">📍 시작의 마을 왼쪽 [👴 마을 촌장] 앞으로 직접 가서 [F]로 대화해야 퀘스트를 받거나 보상을 수령할 수 있습니다!</div>`;
+      let beats = [{ emo: '😊', mood: 'talk', text: cfg.finishMsg }];
+      let lvOk = true, doneGoal = false, progText = '';
+
+      if (curQ) {
+        lvOk = save.level >= curQ.reqLv;
+        doneGoal = active && lvOk && (
+          curQ.kind === 'gargoyle_clear' ? (!!save.demonRealmUnlocked || prog >= 1) :
+          curQ.kind === 'grow_plant' ? ((save.playerPlantStage || 0) >= 4 || prog >= 4) :
+          curQ.kind === 'smith_excalibur' ? (!!save.gotExcaliburBook || prog >= 1) :
+          prog >= curQ.target
+        );
+        if (!lvOk) beats = [{ emo: '🔒', mood: 'serious', text: `“아직 다음 의뢰를 맡기엔 이르구먼! Lv.${curQ.reqLv}까지 실력을 키운 뒤 다시 찾아와 주게.”` }];
+        else if (!active) beats = normalizeBeats(curQ.intro, '📜');
+        else if (doneGoal) beats = normalizeBeats(curQ.done, '🎉');
+        else beats = normalizeBeats(curQ.progress, '💬');
+
+        progText = curQ.kind === 'gargoyle_clear'
+          ? (save.demonRealmUnlocked ? '거대 가고일 격파 완료!' : `악마 처치 ${Math.min(44, save.demonKills || 0)}/44`)
+          : (curQ.kind === 'grow_plant'
+            ? `작물 성장 ${Math.min(3, Math.max(0, (save.playerPlantStage || 0) - 1))} / 3`
+            : `진행도: ${Math.min(curQ.target, prog)} / ${curQ.target}`);
+      }
+
+      const safePage = Math.max(0, Math.min(beats.length - 1, pageIdx));
+      const beat = beats[safePage];
+      const hasMore = safePage < beats.length - 1;
+
+      let actionBtn = '';
+      if (hasMore) {
+        actionBtn = `<button class="nav-btn blue" id="btn-dlg-next">▶ 다음 이야기 (${safePage + 1}/${beats.length})</button>`;
+      } else if (curQ) {
+        if (!atNpc) {
+          actionBtn = `<div style="font-size:12px; color:#fda4af; font-weight:800;">📍 ${cfg.where} 앞으로 직접 가서 [F]로 대화해야 수락/보상 수령이 가능합니다!</div>`;
         } else if (!lvOk) {
-          btnHtml = `<button class="nav-btn" disabled>🔒 Lv.${curQ.reqLv} 달성 필요 (현재 Lv.${save.level})</button>`;
-        } else if (!save.questActive) {
-          btnHtml = `<button class="nav-btn accent" id="btn-chief-accept">📜 퀘스트 수락하기 (${curQ.title})</button>`;
+          actionBtn = `<button class="nav-btn" disabled>🔒 Lv.${curQ.reqLv} 달성 필요 (현재 Lv.${save.level})</button>`;
+        } else if (!active) {
+          actionBtn = `<button class="nav-btn accent" id="btn-chief-accept">📜 퀘스트 수락하기 (${curQ.title})</button>`;
         } else if (doneGoal) {
-          btnHtml = `<button class="nav-btn green" id="btn-chief-claim">🎁 촌장에게 보상 받기 (${curQ.rewardTxt})</button>`;
+          actionBtn = `<button class="nav-btn green" id="btn-chief-claim">🎁 보상 받기 (${curQ.rewardTxt})</button>`;
+        } else if (curQ.kind === 'duel_collector') {
+          actionBtn = `<button class="nav-btn danger" id="btn-reduel">🤠 사채업자 결투 다시 시작!</button>`;
         } else {
-          btnHtml = `<button class="nav-btn" disabled>진행 중 · ${progText}</button>`;
-        }
-
-        dlg.innerHTML = `<div class="chief-dialog">
-          <div class="chief-portrait">👴</div>
-          <div style="flex:1;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-              <span style="font-weight:900; color:var(--gold-hi); font-size:15px;">마을 촌장 · ${curQ.title}</span>
-              <span style="font-size:11.5px; color:#7dd3fc; font-weight:800;">보상: ${curQ.rewardTxt}</span>
-            </div>
-            <div class="chief-speech">${speech}</div>
-            <div style="font-size:12px; color:#cbd5e1; margin-bottom:9px;">🎯 목표: ${curQ.desc}${save.questActive ? ` <b style="color:#fde047;">(${progText})</b>` : ''}</div>
-            ${btnHtml}
-          </div>
-        </div>`;
-
-        const accBtn = document.getElementById('btn-chief-accept');
-        if (accBtn) {
-          accBtn.onclick = () => {
-            save.questActive = true;
-            save.questProg = (curQ.kind === 'gargoyle_clear' && save.demonRealmUnlocked) ? 1 : 0;
-            SFX.pickup(); writeSave(true); openChiefModal();
-            showToast(`📜 [${curQ.title}] 퀘스트를 수락했습니다!`);
-          };
-        }
-        const clmBtn = document.getElementById('btn-chief-claim');
-        if (clmBtn) {
-          clmBtn.onclick = () => {
-            if (!isQuestGoalDone(curQ)) return;
-            curQ.give();
-            save.questStep = step + 1;
-            save.questActive = false;
-            save.questProg = 0;
-            SFX.levelup(); writeSave(true); updateHUD(); openChiefModal();
-            showBanner(`🎉 ${curQ.title} 완료!`, `보상 ${curQ.rewardTxt} 수령 완료!`, 2.8);
-          };
+          actionBtn = `<button class="nav-btn" disabled>진행 중 · ${progText}</button>`;
         }
       }
 
-      box.innerHTML = CHIEF_QUESTS.map(q => {
+      dlg.innerHTML = `<div class="chief-dialog">
+        <div class="npc-stage">
+          <span class="npc-emo">${beat.emo || '💬'}</span>
+          <div class="npc-actor talking ${beat.mood || ''}" id="npc-live-actor">${cfg.icon}</div>
+        </div>
+        <div style="flex:1;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span style="font-weight:900; color:var(--gold-hi); font-size:15px;">${cfg.name}${curQ ? ` · ${curQ.title}` : ''}</span>
+            ${curQ ? `<span style="font-size:11.5px; color:#7dd3fc; font-weight:800;">보상: ${curQ.rewardTxt}</span>` : ''}
+          </div>
+          <div class="chief-speech" id="live-speech-box" title="클릭하면 전체 대사 바로 보기"></div>
+          ${curQ ? `<div style="font-size:12px; color:#cbd5e1; margin-bottom:9px;">🎯 목표: ${curQ.desc}${active ? ` <b style="color:#fde047;">(${progText})</b>` : ''}</div>` : ''}
+          <div class="dialog-foot">
+            <span class="dialog-page">대화 ${safePage + 1} / ${beats.length} (말풍선 클릭: 빠르게 보기)</span>
+            <div>${actionBtn}</div>
+          </div>
+        </div>
+      </div>`;
+
+      // 생동감 타자기 연출 + 말할 때 NPC 동작 연동
+      const fullTxt = beat.text;
+      const speechEl = document.getElementById('live-speech-box');
+      const actorEl = document.getElementById('npc-live-actor');
+      let charIdx = 0;
+      const finishTyping = () => {
+        stopDialogType();
+        if (speechEl) speechEl.textContent = fullTxt;
+        if (actorEl) actorEl.classList.remove('talking');
+      };
+      if (speechEl) {
+        speechEl.onclick = finishTyping;
+        dialogTypeTimer = setInterval(() => {
+          charIdx += 2;
+          if (charIdx >= fullTxt.length) { finishTyping(); return; }
+          speechEl.innerHTML = escHtml(fullTxt.slice(0, charIdx)) + '<span class="speech-caret">▌</span>';
+          if (charIdx % 6 === 0) playTone(380 + (charIdx % 5) * 35, 320, 0.025, 'sine', 0.03);
+        }, 28);
+      }
+
+      const nextBtn = document.getElementById('btn-dlg-next');
+      if (nextBtn) nextBtn.onclick = () => openNpcQuestModal(npcId, safePage + 1);
+      const reduelBtn = document.getElementById('btn-reduel');
+      if (reduelBtn) reduelBtn.onclick = () => { closeAllModals(); spawnDebtCollector(); };
+
+      const accBtn = document.getElementById('btn-chief-accept');
+      if (accBtn && curQ) {
+        accBtn.onclick = () => {
+          save[cfg.actK] = true;
+          save[cfg.progK] = (curQ.kind === 'gargoyle_clear' && save.demonRealmUnlocked) ? 1
+            : (curQ.kind === 'smith_excalibur' && save.gotExcaliburBook) ? 1 : 0;
+          if (typeof curQ.onAccept === 'function') curQ.onAccept();
+          SFX.pickup(); writeSave(true); updateHUD();
+          if (curQ.kind === 'duel_collector') { closeAllModals(); return; }
+          openNpcQuestModal(npcId, 0);
+          showToast(`📜 [${curQ.title}] 퀘스트를 수락했습니다!`);
+        };
+      }
+      const clmBtn = document.getElementById('btn-chief-claim');
+      if (clmBtn && curQ) {
+        clmBtn.onclick = () => {
+          if (!doneGoal) return;
+          curQ.give();
+          save[cfg.stepK] = step + 1;
+          save[cfg.actK] = false;
+          save[cfg.progK] = 0;
+          SFX.levelup(); writeSave(true); updateHUD(); openNpcQuestModal(npcId, 0);
+          showBanner(`🎉 ${curQ.title} 완료!`, `보상 ${curQ.rewardTxt} 수령 완료!`, 2.8);
+        };
+      }
+
+      box.innerHTML = cfg.list.map(q => {
         const isDone = step > q.step, isCur = step === q.step;
         return `<div class="quest-card ${isCur ? 'active' : ''} ${isDone ? 'done' : ''}">
           <div>
@@ -5105,7 +5994,7 @@
             <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">${q.desc} · 보상: <b>${q.rewardTxt}</b></div>
           </div>
           <span style="font-size:11.5px; font-weight:900; color:${isDone ? '#34d399' : (isCur ? '#fde047' : '#64748b')};">
-            ${isDone ? '✓ 완료' : (isCur ? (save.questActive ? '진행 중' : '수락 대기') : '잠김')}
+            ${isDone ? '✓ 완료' : (isCur ? (active ? '진행 중' : '수락 대기') : '잠김')}
           </span>
         </div>`;
       }).join('');
@@ -5120,6 +6009,7 @@
       const pickedKeys = Object.keys(smithDraft).filter(k => (smithDraft[k] || 0) > 0);
       if (pickedKeys.length === 0) return null;
       for (const r of BLACKSMITH_RECIPES) {
+        if (r.reqBook === 'excalibur' && !save.unlockedExcalibur) continue;
         const reqKeys = Object.keys(r.mats);
         if (pickedKeys.length !== reqKeys.length) continue;
         if (!reqKeys.every(k => pickedKeys.includes(k))) continue;
@@ -5151,6 +6041,43 @@
 
     function renderBlacksmithUI() {
       document.getElementById('smith-gold').textContent = formatNum(save.coins);
+
+      // ⚔️ 철 검 보유 시 대장장이 특별 반응 → 엑스칼리버 제작책 지급!
+      const reactBox = document.getElementById('smith-reaction-box');
+      if (reactBox) {
+        const hasIronSword = !!save.ownedAxes?.iron_sword;
+        const canShowSword = hasIronSword && !save.gotExcaliburBook && (currentZone === 'town');
+        if (canShowSword) {
+          reactBox.innerHTML = `<div class="smith-event">
+            <div class="npc-stage" style="width:68px; height:76px;"><span class="npc-emo">😲</span><div class="npc-actor excited" style="font-size:34px;">⚒️</div></div>
+            <div style="flex:1; min-width:200px;">
+              <div style="font-weight:900; color:#fde047; font-size:14.5px;">⚒️ 대장장이가 자네의 [🗡️ 철 검]을 보고 깜짝 놀랐다!</div>
+              <div style="font-size:12.5px; color:#f1f5f9; margin:4px 0 8px; line-height:1.55;">
+                “어이쿠… 잠깐! 자네 허리에 찬 그 철 검, 설마 고대 검투장의 문양이 새겨진 검 아닌가?! 그 검을 내게 보여주게나!”
+              </div>
+              <button class="nav-btn accent" id="btn-show-ironsword">🗡️ 대장장이에게 철 검 보여주기</button>
+            </div>
+          </div>`;
+          document.getElementById('btn-show-ironsword').onclick = () => {
+            save.gotExcaliburBook = true;
+            save.bagItems = save.bagItems || {};
+            save.bagItems.book_excalibur = 1;
+            if (save.gladActive && save.gladStep === 1) save.gladProg = 1;
+            SFX.levelup(); writeSave(true); updateHUD(); renderBlacksmithUI();
+            showBanner('📘 [엑스칼리버 제작책] 획득!', '가방 [📘 제작법 책]에서 책을 꺼내 읽으면 엑스칼리버 제작법이 해금됩니다!', 3.6);
+          };
+        } else if (save.gotExcaliburBook && !save.unlockedExcalibur) {
+          reactBox.innerHTML = `<div class="smith-event" style="border-color:#38bdf8;">
+            <div style="font-size:12.5px; color:#bae6fd; font-weight:800;">
+              📘 대장장이: “건네준 <b>[엑스칼리버 제작책]</b>을 <b>[🎒 가방 → 제작법 책]</b>에서 꺼내 읽으면 내가 성검을 벼려주겠네!”
+            </div>
+            <button class="nav-btn blue" id="btn-go-bag-book">🎒 가방 열어 읽기</button>
+          </div>`;
+          document.getElementById('btn-go-bag-book').onclick = () => openBagModal('books');
+        } else {
+          reactBox.innerHTML = '';
+        }
+      }
       const goldChk = document.getElementById('smith-use-1eok');
       if (goldChk) {
         goldChk.checked = smithUse1Eok;
@@ -5258,7 +6185,7 @@
 
       // 3) 도감 & 자동 담기 + 방패/목걸이 장착 토글
       const listEl = document.getElementById('smith-recipe-list');
-      listEl.innerHTML = BLACKSMITH_RECIPES.map(r => {
+      listEl.innerHTML = BLACKSMITH_RECIPES.filter(r => !r.reqBook || save.unlockedExcalibur).map(r => {
         const owned = !r.consumable && isSmithOwned(r);
         const canFill = (!r.gold || save.coins >= r.gold) && Object.entries(r.mats).every(([k, v]) => (save.inventory[k] || 0) >= v);
         const matStr = (r.gold ? [`<span style="color:${save.coins >= r.gold ? '#6ee7b7' : '#fda4af'};">🪙 ${formatNum(r.gold)}G</span>`] : [])
@@ -5286,6 +6213,16 @@
         </div>`;
       }).join('');
 
+      if (save.ownedDemonNecklace) {
+        const eqD = save.equippedNecklace === 'demon';
+        listEl.innerHTML += `<div class="recipe-row ready" style="border-color:#c084fc;">
+          <div style="flex:1; min-width:210px;">
+            <div style="font-size:14px; font-weight:900; color:#f5d0fe;">😈 악마 목걸이 (거대 가고일 처치 보상)</div>
+            <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">장착 시 체력 +20% · 골드 수입 +20% · 경험치 수입 +20%!</div>
+          </div>
+          <button class="nav-btn ${eqD ? 'accent' : 'blue'}" data-stoggle="demon_necklace">${eqD ? '✓ 악마 목걸이 장착 중' : '악마 목걸이 장착'}</button>
+        </div>`;
+      }
       listEl.querySelectorAll('[data-sfill]').forEach(btn => {
         btn.onclick = () => {
           const r = BLACKSMITH_RECIPES.find(x => x.id === btn.dataset.sfill);
@@ -5299,16 +6236,6 @@
           renderBlacksmithUI();
         };
       });
-      if (save.ownedDemonNecklace) {
-        const eqD = save.equippedNecklace === 'demon';
-        listEl.innerHTML += `<div class="recipe-row ready" style="border-color:#c084fc;">
-          <div style="flex:1; min-width:210px;">
-            <div style="font-size:14px; font-weight:900; color:#f5d0fe;">😈 악마 목걸이 (거대 가고일 처치 보상)</div>
-            <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">장착 시 체력 +20% · 골드 수입 +20% · 경험치 수입 +20%!</div>
-          </div>
-          <button class="nav-btn ${eqD ? 'accent' : 'blue'}" data-stoggle="demon_necklace">${eqD ? '✓ 악마 목걸이 장착 중' : '악마 목걸이 장착'}</button>
-        </div>`;
-      }
       listEl.querySelectorAll('[data-stoggle]').forEach(btn => {
         btn.onclick = () => {
           if (btn.dataset.stoggle === 'shield') save.equippedShield = !save.equippedShield;
@@ -5325,6 +6252,160 @@
       smithDraft = {}; smithUse1Eok = false;
       renderBlacksmithUI();
       openModal('modal-blacksmith');
+    }
+
+    // ── 🎒 가방 시스템 (잡템/소비품 · 제작법 책 · 무기/장비 꺼내기) ──
+    let currentBagTab = 'misc';
+    function openBagModal(tab = currentBagTab) {
+      currentBagTab = tab;
+      document.querySelectorAll('[data-bagtab]').forEach(b => b.classList.toggle('active', b.dataset.bagtab === tab));
+      renderBagUI();
+      openModal('modal-bag');
+    }
+
+    function renderBagUI() {
+      const body = document.getElementById('bag-body');
+      if (!body) return;
+
+      if (currentBagTab === 'misc') {
+        const cards = [];
+        const kits = save.bagItems?.plant_kit || 0;
+        if (kits > 0) {
+          cards.push(`<div class="bag-card" style="border-color:#4ade80;">
+            <div style="font-size:14.5px; font-weight:900; color:#fde047;">🌱 식물 키트 x${kits}</div>
+            <div style="font-size:11.5px; color:#cbd5e1; flex:1;">농부 아서 모건에게 받은 작물 키트. 아서 오른쪽 빈 텃밭에 심어 키울 수 있습니다!</div>
+            <button class="nav-btn green" id="bag-use-kit">🌱 꺼내서 심기</button>
+          </div>`);
+        }
+        if ((save.elixirs || 0) > 0) {
+          cards.push(`<div class="bag-card" style="border-color:#facc15;">
+            <div style="font-size:14.5px; font-weight:900; color:#fef08a;">🧪 불멸의 약 x${save.elixirs}</div>
+            <div style="font-size:11.5px; color:#cbd5e1; flex:1;">사용 시 3초간 완전 무적 (쿨타임 1분).</div>
+            <button class="nav-btn accent" id="bag-use-elixir">🧪 꺼내 마시기</button>
+          </div>`);
+        }
+        Object.entries(save.inventory || {}).filter(([id, q]) => q > 0 && LOOT_ITEMS[id]).forEach(([id, q]) => {
+          const it = LOOT_ITEMS[id];
+          cards.push(`<div class="bag-card">
+            <div style="font-size:13.5px; font-weight:900;">${it.icon} ${it.name} <span style="color:var(--gold-hi);">x${q}</span></div>
+            <div style="font-size:11px; color:var(--muted);">획득처: ${it.zone} · 개당 ${formatNum(it.price)}G</div>
+          </div>`);
+        });
+        body.innerHTML = cards.length
+          ? `<div class="bag-grid">${cards.join('')}</div>`
+          : '<div style="text-align:center; color:var(--muted); padding:28px;">가방에 들어있는 잡템이나 소비품이 없습니다.</div>';
+
+        const uk = document.getElementById('bag-use-kit');
+        if (uk) uk.onclick = () => {
+          if (currentZone !== 'town' || Math.abs((player.x + player.w * 0.5) - PLAYER_PLOT_X) > 160) {
+            showToast('🌱 갈대 들판의 아서 오른쪽 [빈 텃밭] 앞에서 식물 키트를 꺼내 심으세요!'); return;
+          }
+          if ((save.playerPlantStage || 0) > 0) { showToast('이미 작물이 심어져 있습니다! 밭 앞에서 [F]로 돌봐주세요.'); return; }
+          save.bagItems.plant_kit--;
+          if (save.bagItems.plant_kit <= 0) delete save.bagItems.plant_kit;
+          save.playerPlantStage = 1;
+          save.arthurProg = 1;
+          SFX.build(); writeSave(true); closeAllModals();
+          showToast('🌱 빈 텃밭에 식물 키트를 심었습니다! [F]로 3번 돌봐 키워보세요!');
+        };
+        const ue = document.getElementById('bag-use-elixir');
+        if (ue) ue.onclick = () => { closeAllModals(); useElixir(); };
+
+      } else if (currentBagTab === 'books') {
+        const hasExBook = (save.bagItems?.book_excalibur || 0) > 0 || save.gotExcaliburBook;
+        if (!hasExBook) {
+          body.innerHTML = '<div style="text-align:center; color:var(--muted); padding:28px;">보유 중인 제작법 책이 없습니다.<br/>오른쪽 끝 [⚔️ 고대 검투사] 퀘스트를 통해 전설의 제작책을 얻어보세요!</div>';
+        } else {
+          body.innerHTML = `<div class="bag-grid">
+            <div class="bag-card" style="border-color:#fde047;">
+              <div style="font-size:15px; font-weight:900; color:#fde047;">📘 엑스칼리버 제작책</div>
+              <div style="font-size:12px; color:#e2e8f0; flex:1; line-height:1.5;">
+                대장장이가 건넨 고대 성검 비전서. 읽으면 마을 대장장이 도감에 신화 성검 <b>[⚔️ 엑스칼리버]</b> 제작법이 영구 해금됩니다!
+              </div>
+              ${save.unlockedExcalibur
+                ? `<button class="nav-btn green" disabled>✓ 제작법 해금 완료</button>`
+                : `<button class="nav-btn accent" id="bag-read-excalibur">📖 꺼내서 읽기 (제작법 해금)</button>`}
+            </div>
+          </div>`;
+          const rb = document.getElementById('bag-read-excalibur');
+          if (rb) rb.onclick = () => {
+            save.unlockedExcalibur = true;
+            SFX.levelup(); writeSave(true); renderBagUI();
+            showBanner('⚔️ [엑스칼리버] 제작법 해금!', '이제 마을 대장장이에게서 성검 엑스칼리버를 제작할 수 있습니다!', 3.2);
+          };
+        }
+
+      } else {
+        // ⚔️ 무기 · 검/도끼 · 갑옷 · 방패 · 목걸이 꺼내 장착
+        const cards = [];
+        GUN_KEYS.filter(id => save.ownedGuns[id]).forEach(id => {
+          const g = GUNS[id], eq = save.equippedGun === id && !axeMode;
+          cards.push(`<div class="bag-card ${eq ? 'active-eq' : ''}">
+            <div style="font-size:14px; font-weight:900;">${g.icon} ${g.name}${getGunEnhance(id) > 0 ? ` +${getGunEnhance(id)}` : ''}</div>
+            <div style="font-size:11px; color:var(--muted);">총기 · ATK ${formatNum(getGunDmg(id))}</div>
+            <button class="nav-btn ${eq ? 'accent' : 'blue'}" data-bageq-gun="${id}">${eq ? '✓ 장착 중' : '꺼내 장착'}</button>
+          </div>`);
+        });
+        AXE_KEYS.filter(id => save.ownedAxes[id]).forEach(id => {
+          const a = AXES[id], eq = save.equippedAxe === id && axeMode;
+          cards.push(`<div class="bag-card ${eq ? 'active-eq' : ''}">
+            <div style="font-size:14px; font-weight:900;">${a.icon} ${a.name}</div>
+            <div style="font-size:11px; color:var(--muted);">근접/도끼 · 공격 ${a.dmg} · 벌목 x${a.woodMult}</div>
+            <button class="nav-btn ${eq ? 'accent' : 'green'}" data-bageq-axe="${id}">${eq ? '✓ 손에 듦' : '꺼내 들기'}</button>
+          </div>`);
+        });
+        ARMOR_KEYS.filter(id => save.ownedArmors[id]).forEach(id => {
+          const a = ARMORS[id], eq = save.equippedArmor === id;
+          cards.push(`<div class="bag-card ${eq ? 'active-eq' : ''}">
+            <div style="font-size:14px; font-weight:900;">${a.icon} ${a.name}</div>
+            <div style="font-size:11px; color:var(--muted);">갑옷 · 방어 ${Math.round(a.def * 100)}% · HP +${formatNum(a.hp)}</div>
+            <button class="nav-btn ${eq ? 'accent' : 'blue'}" data-bageq-armor="${id}">${eq ? '✓ 착용 중' : '꺼내 입기'}</button>
+          </div>`);
+        });
+        if (save.ownedShield) {
+          cards.push(`<div class="bag-card ${save.equippedShield ? 'active-eq' : ''}">
+            <div style="font-size:14px; font-weight:900;">🛡️ 지우개 방패</div>
+            <div style="font-size:11px; color:var(--muted);">우클릭 3초 피해 50% 감소</div>
+            <button class="nav-btn ${save.equippedShield ? 'accent' : 'blue'}" data-bageq-spec="shield">${save.equippedShield ? '✓ 장착 중' : '꺼내 장착'}</button>
+          </div>`);
+        }
+        if (save.ownedNecklace) {
+          const eq = save.equippedNecklace === 'gator';
+          cards.push(`<div class="bag-card ${eq ? 'active-eq' : ''}">
+            <div style="font-size:14px; font-weight:900;">🐊 악어 목걸이</div>
+            <div style="font-size:11px; color:var(--muted);">골드 수입 +10%</div>
+            <button class="nav-btn ${eq ? 'accent' : 'blue'}" data-bageq-spec="gator">${eq ? '✓ 장착 중' : '꺼내 장착'}</button>
+          </div>`);
+        }
+        if (save.ownedDemonNecklace) {
+          const eq = save.equippedNecklace === 'demon';
+          cards.push(`<div class="bag-card ${eq ? 'active-eq' : ''}">
+            <div style="font-size:14px; font-weight:900;">😈 악마 목걸이</div>
+            <div style="font-size:11px; color:var(--muted);">체력·골드·경험치 +20%</div>
+            <button class="nav-btn ${eq ? 'accent' : 'blue'}" data-bageq-spec="demon">${eq ? '✓ 장착 중' : '꺼내 장착'}</button>
+          </div>`);
+        }
+        body.innerHTML = `<div class="bag-grid">${cards.join('')}</div>`;
+        body.querySelectorAll('[data-bageq-gun]').forEach(b => b.onclick = () => { equipGun(b.dataset.bageqGun); renderBagUI(); });
+        body.querySelectorAll('[data-bageq-axe]').forEach(b => b.onclick = () => {
+          save.equippedAxe = b.dataset.bageqAxe; axeMode = true; buildMode = false;
+          SFX.chop(); writeSave(true); updateBuildBarUI(); updateHUD(); renderBagUI();
+          showToast(`${AXES[save.equippedAxe].icon} ${AXES[save.equippedAxe].name}을(를) 가방에서 꺼냈습니다!`);
+        });
+        body.querySelectorAll('[data-bageq-armor]').forEach(b => b.onclick = () => {
+          save.equippedArmor = b.dataset.bageqArmor;
+          player.maxHp = getPlayerMaxHp(); player.hp = Math.min(player.maxHp, player.hp + 100);
+          SFX.coin(); writeSave(true); updateHUD(); renderBagUI();
+        });
+        body.querySelectorAll('[data-bageq-spec]').forEach(b => b.onclick = () => {
+          const s = b.dataset.bageqSpec;
+          if (s === 'shield') save.equippedShield = !save.equippedShield;
+          if (s === 'gator') save.equippedNecklace = (save.equippedNecklace === 'gator' ? null : 'gator');
+          if (s === 'demon') save.equippedNecklace = (save.equippedNecklace === 'demon' ? null : 'demon');
+          player.maxHp = getPlayerMaxHp(); player.hp = Math.min(player.maxHp, player.hp);
+          SFX.coin(); writeSave(true); updateHUD(); renderBagUI();
+        });
+      }
     }
 
     function openWorldMap() {
@@ -5418,7 +6499,7 @@
       player.hp = player.maxHp;
       startChatListener();
       startPvpListener();
-      enterZone('town', 780);
+      enterZone('town', 6690);
       sendChat(`👋 ${account.nick}님이 시작의 마을(공식서버)에 입장했습니다!`, true);
     }
 
@@ -5675,6 +6756,13 @@
     document.getElementById('interact-hint').onclick = () => triggerInteract();
     const chiefBtn = document.getElementById('btn-open-chief');
     if (chiefBtn) chiefBtn.onclick = () => openChiefModal();
+    const bagBtn = document.getElementById('btn-open-bag');
+    if (bagBtn) bagBtn.onclick = () => openBagModal('misc');
+    const bagPill = document.getElementById('hud-bag-pill');
+    if (bagPill) bagPill.onclick = () => openBagModal('misc');
+    document.querySelectorAll('[data-bagtab]').forEach(b => {
+      b.onclick = () => openBagModal(b.dataset.bagtab);
+    });
     const elixBtn = document.getElementById('btn-elixir');
     if (elixBtn) elixBtn.onclick = () => useElixir();
     const shBtn = document.getElementById('btn-shield');
@@ -5685,12 +6773,48 @@
     function triggerInteract() {
       const target = document.getElementById('interact-hint').dataset.npc;
       if (target === 'wild_portal') enterZone('wild', 180);
-      else if (target === 'chief') openChiefModal();
+      else if (target === 'chief') openNpcQuestModal('chief');
+      else if (target === 'book_grandpa') openNpcQuestModal('book_grandpa');
+      else if (target === 'stickman') openNpcQuestModal('stickman');
+      else if (target === 'arthur_farmer') openNpcQuestModal('arthur_farmer');
+      else if (target === 'gladiator') openNpcQuestModal('gladiator');
       else if (target === 'merchant') openMerchant();
       else if (target === 'blacksmith') openBlacksmith();
       else if (target === 'gunshop') openGunShop();
       else if (target === 'portal') openWorldMap();
-      else if (target === 'to_town') enterZone('town', currentZone === 'wild' ? 220 : 2190);
+      else if (target === 'to_town') enterZone('town', currentZone === 'wild' ? 5780 : 7740);
+      else if (target && target.startsWith('water:')) {
+        const idx = Number(target.slice(6));
+        save.farmWatered = save.farmWatered || {};
+        if (!save.farmWatered[idx]) {
+          save.farmWatered[idx] = true;
+          const cnt = Object.values(save.farmWatered).filter(Boolean).length;
+          save.arthurProg = cnt;
+          SFX.pickup();
+          spawnParticles(FARM_PLOTS[idx], GROUND_Y - 18, 14, '#38bdf8', 180, 4, 300);
+          floatText(FARM_PLOTS[idx], GROUND_Y - 46, `💧 물주기 완료! (${cnt}/3)`, '#7dd3fc', 16);
+          if (cnt >= 3) showToast('💧 아서 농장 3곳 물주기 완료! 아서 모건에게 보고하세요!');
+          writeSave(false);
+        }
+      } else if (target === 'my_plant') {
+        const stg = save.playerPlantStage || 0;
+        if (stg === 0) {
+          if ((save.bagItems?.plant_kit || 0) <= 0) { showToast('가방에 [🌱 식물 키트]가 없습니다!'); return; }
+          save.bagItems.plant_kit--;
+          if (save.bagItems.plant_kit <= 0) delete save.bagItems.plant_kit;
+          save.playerPlantStage = 1; save.arthurProg = 1;
+          SFX.build(); spawnParticles(PLAYER_PLOT_X, GROUND_Y - 16, 14, '#4ade80', 180, 4, 280);
+          floatText(PLAYER_PLOT_X, GROUND_Y - 46, '🌱 식물 키트 심기 완료!', '#6ee7b7', 16);
+          writeSave(true);
+        } else if (stg < 4) {
+          save.playerPlantStage = stg + 1;
+          save.arthurProg = save.playerPlantStage;
+          SFX.pickup(); spawnParticles(PLAYER_PLOT_X, GROUND_Y - 28, 16, stg === 3 ? '#fde047' : '#38bdf8', 200, 4.5, 240);
+          floatText(PLAYER_PLOT_X, GROUND_Y - 56, stg === 3 ? '🌻 황금 작물 완성!' : `💧 무럭무럭 자라는 중 (${stg}/3)`, '#fde047', 16);
+          if (save.playerPlantStage >= 4) showToast('🌻 황금 작물 재배 성공! 아서 모건에게 돌아가 보고하세요!');
+          writeSave(true);
+        }
+      }
       else if (target && target.startsWith('door:')) {
         const id = target.slice(5);
         const st = wildStructures[id];
