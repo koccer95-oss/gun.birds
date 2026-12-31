@@ -651,7 +651,7 @@
       <button class="nav-btn accent" id="btn-open-map">🗺️ 사냥터/야생</button>
       <button class="nav-btn green" id="btn-open-gunshop">🔫 상점/갑옷</button>
       <button class="nav-btn blue" id="btn-open-merchant">💰 상인</button>
-      <button class="nav-btn" id="btn-open-bag" style="border-color:#34d399; color:#6ee7b7;">🎒 가방</button>
+      <button class="nav-btn" id="btn-open-bag" style="border-color:#34d399; color:#6ee7b7;">🎒 가방 [I]</button>
       <button class="nav-btn" id="btn-open-chief" style="border-color:#fde047; color:#fef08a;">📜 퀘스트</button>
       <button class="nav-btn" id="btn-open-dungeon" style="border-color:#f97316; color:#fed7aa;">⚔️ 던전/파티</button>
       <button class="nav-btn" id="btn-open-guild" style="border-color:#c084fc; color:#e9d5ff;">🏰 길드</button>
@@ -4593,29 +4593,7 @@
         const isTalking = (talkingNpcId === n.id);
         const hopY = isTalking ? -Math.abs(Math.sin(animT * 9)) * 9 : Math.sin(animT * 2.6 + n.x) * 1.5;
         const swayX = isTalking ? Math.sin(animT * 7) * 4 : 0;
-        ctx.save(); ctx.translate(n.x + swayX, GROUND_Y + hopY);listEl.querySelectorAll('[data-sfill]').forEach(btn => {
-        btn.onclick = () => {
-          const r = BLACKSMITH_RECIPES.find(x => x.id === btn.dataset.sfill);
-          if (!r) return;
-          smithDraft = {};
-          for (const [k, v] of Object.entries(r.mats)) {
-            const have = save.inventory[k] || 0;
-            if (have > 0) smithDraft[k] = Math.min(have, v);
-          }
-          smithUse1Eok = (r.gold || 0) > 0;
-          renderBlacksmithUI();
-        };
-      });
-      if (save.ownedDemonNecklace) {
-        const eqD = save.equippedNecklace === 'demon';
-        listEl.innerHTML += `<div class="recipe-row ready" style="border-color:#c084fc;">
-          <div style="flex:1; min-width:210px;">
-            <div style="font-size:14px; font-weight:900; color:#f5d0fe;">😈 악마 목걸이 (거대 가고일 처치 보상)</div>
-            <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">장착 시 체력 +20% · 골드 수입 +20% · 경험치 수입 +20%!</div>
-          </div>
-          <button class="nav-btn ${eqD ? 'accent' : 'blue'}" data-stoggle="demon_necklace">${eqD ? '✓ 악마 목걸이 장착 중' : '악마 목걸이 장착'}</button>
-        </div>`;
-      }
+        ctx.save(); ctx.translate(n.x + swayX, GROUND_Y + hopY);
         if (n.id === 'portal' || n.id === 'wild_portal') {
           const isWild = n.id === 'wild_portal';
           ctx.fillStyle = '#78350f'; ctx.fillRect(-5, -86, 10, 86);
@@ -6849,6 +6827,12 @@
       if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
       keys[e.code] = true;
       if (e.code === 'Escape') { buildMode = false; updateBuildBarUI(); closeAllModals(); return; }
+      if (e.code === 'KeyI') {
+        if (account.mode === 'none') return;
+        if (document.getElementById('modal-bag')?.classList.contains('open')) closeAllModals();
+        else if (!paused) openBagModal();
+        return;
+      }
       if (paused) return;
       if (e.code === 'Space' || e.code === 'KeyW' || e.code === 'ArrowUp') {
         e.preventDefault();
