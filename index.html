@@ -682,6 +682,55 @@
       border: 2px solid #c084fc; border-radius: 12px; padding: 11px 13px; margin-bottom: 12px;
       display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
     }
+
+    /* ── 🌈 9단계 등급 카드 & 테두리 ── */
+    .r-badge {
+      display: inline-block; font-size: 10px; font-weight: 900; padding: 2px 7px;
+      border-radius: 999px; letter-spacing: 0.03em; vertical-align: middle; margin-left: 4px;
+      border: 1px solid currentColor;
+    }
+    .r-common       { border-color: #94a3b8 !important; }
+    .r-rare         { border-color: #38bdf8 !important; box-shadow: inset 0 0 12px rgba(56,189,248,0.12); }
+    .r-epic         { border-color: #a855f7 !important; box-shadow: inset 0 0 14px rgba(168,85,247,0.16); }
+    .r-legendary    { border-color: #facc15 !important; box-shadow: 0 0 12px rgba(250,204,21,0.22), inset 0 0 14px rgba(250,204,21,0.14); }
+    .r-mythic       { border-color: #ef4444 !important; box-shadow: 0 0 15px rgba(239,68,68,0.34), inset 0 0 18px rgba(239,68,68,0.18); }
+    .r-unique       { border-color: #f472b6 !important; box-shadow: 0 0 18px rgba(244,114,182,0.48), inset 0 0 20px rgba(244,114,182,0.22); }
+    .r-secret {
+      border: 2px solid #ffffff !important;
+      background: linear-gradient(135deg, #09090b 0%, #1f2937 46%, #f8fafc 50%, #111827 54%, #09090b 100%) !important;
+      background-size: 260% 260% !important;
+      box-shadow: 0 0 18px rgba(255,255,255,0.45), inset 0 0 16px rgba(0,0,0,0.85);
+      animation: secretSweep 3.4s linear infinite;
+    }
+    .r-transcendent {
+      border-color: #f97316 !important;
+      box-shadow: 0 0 20px rgba(249,115,22,0.52), inset 0 0 20px rgba(249,115,22,0.24);
+    }
+    .r-darkmatter {
+      border: 2px solid transparent !important;
+      background:
+        linear-gradient(#09070f, #130b1f) padding-box,
+        linear-gradient(120deg, #09090b, #7e22ce, #ec4899, #09090b, #a855f7, #f472b6, #09090b) border-box !important;
+      background-size: 100% 100%, 300% 300% !important;
+      box-shadow: 0 0 22px rgba(236, 72, 153, 0.52), 0 0 14px rgba(147, 51, 234, 0.55);
+      animation: darkMatterWave 2.4s linear infinite;
+    }
+    @keyframes secretSweep { 0% { background-position: 0% 50%; } 100% { background-position: 260% 50%; } }
+    @keyframes darkMatterWave { 0% { background-position: 0 0, 0% 50%; } 100% { background-position: 0 0, 300% 50%; } }
+
+    .rb-common       { color: #cbd5e1; background: rgba(148,163,184,0.18); }
+    .rb-rare         { color: #7dd3fc; background: rgba(56,189,248,0.2); }
+    .rb-epic         { color: #d8b4fe; background: rgba(168,85,247,0.22); }
+    .rb-legendary    { color: #fef08a; background: rgba(250,204,21,0.22); }
+    .rb-mythic       { color: #fca5a5; background: rgba(239,68,68,0.26); }
+    .rb-unique       { color: #fbcfe8; background: rgba(244,114,182,0.28); }
+    .rb-secret       { color: #09090b; background: linear-gradient(90deg, #ffffff, #cbd5e1); border-color: #ffffff; }
+    .rb-transcendent { color: #fed7aa; background: rgba(249,115,22,0.28); }
+    .rb-darkmatter   {
+      color: #fbcfe8; border-color: #ec4899;
+      background: linear-gradient(90deg, #09090b, #7e22ce, #ec4899, #09090b);
+      background-size: 240% 100%; animation: darkMatterWave 2s linear infinite;
+    }
   </style>
 </head>
 <body>
@@ -934,7 +983,7 @@
         <button class="modal-close" data-close="modal-gunshop">✕</button>
       </div>
       <div class="tabs">
-        <button class="tab-btn active" data-shoptab="guns">🔫 총기 (16종)</button>
+        <button class="tab-btn active" data-shoptab="guns">🔫 총기 (17종)</button>
         <button class="tab-btn" data-shoptab="enhance">⚒️ 강화 (Lv.40+)</button>
         <button class="tab-btn" data-shoptab="armors">🛡️ 갑옷 (9종)</button>
         <button class="tab-btn" data-shoptab="axes">🪓 도끼/검 (9종)</button>
@@ -1433,10 +1482,72 @@
         id: 'golden_revolver', key: ';', name: '황금 리볼버', icon: '👑', price: 0, craftOnly: true, craftBy: 'blacksmith',
         mag: 6, dmg: 29000, fireCd: 0.34, reload: 1.22, speed: 2400, spread: 0.004, pierce: 7, crit: 0.75, auto: false,
         color: '#b45309', accent: '#fde047', len: 42, recoil: 10.5, sound: 'golden_rev',
-        desc: '대장장이 제작 전설 리볼버! 탄창 6발 · 치명타 75% · 압도적 단발 화력!'
+        desc: '대장장이 제작 신화 리볼버! 탄창 6발 · 치명타 75% · 압도적 단발 화력!'
+      },
+      rainbow_rifle: {
+        id: 'rainbow_rifle', key: '\'', name: '무지개 소총', icon: '🌈', price: 0, craftOnly: true, craftBy: 'blacksmith',
+        mag: 100, dmg: 7400, fireCd: 0.045, reload: 0.90, speed: 2950, spread: 0.004, pierce: 10, crit: 0.70, auto: true,
+        isRainbow: true,
+        color: '#09090b', accent: '#ffffff', len: 78, recoil: 2.2, sound: 'rainbow',
+        desc: '[비밀적인 등급] 압도적 초고속 연사 · 신화 소총 5배 이상 화력의 천상급 사기 무기!'
       }
     };
     const GUN_KEYS = Object.keys(GUNS);
+
+    // 🌈 9단계 등급 시스템 (일반·레어·고급·전설·신화·유니크·비밀적인·초월·다크매터)
+    const RARITY_INFO = {
+      common:       { name: '일반' },
+      rare:         { name: '레어' },
+      epic:         { name: '고급' },
+      legendary:    { name: '전설' },
+      mythic:       { name: '신화' },
+      unique:       { name: '유니크' },
+      secret:       { name: '비밀적인' },
+      transcendent: { name: '초월' },
+      darkmatter:   { name: '다크매터' }
+    };
+    const ITEM_RARITY = {
+      // 총기
+      basic_pistol: 'common', revolver: 'rare', adv_pistol: 'rare', bolt_rifle: 'rare',
+      assault_rifle: 'rare', ak47: 'epic', k2_rifle: 'epic', sniper_rifle: 'epic', minigun: 'epic',
+      rpg: 'legendary', energy_pistol: 'legendary', energy_rifle: 'legendary', beam_rifle: 'legendary',
+      mythic_rifle: 'mythic', golden_revolver: 'mythic', energy_bayonet: 'mythic',
+      rainbow_rifle: 'secret',
+      // 갑옷
+      leather: 'common', bronze: 'rare', iron: 'rare', gold: 'epic', jade: 'epic',
+      deer_armor: 'legendary', diamond: 'legendary', beetle_armor: 'legendary', emerald_armor: 'mythic',
+      // 도끼/검
+      wood_axe: 'common', stone_axe: 'common', iron_axe: 'rare', silver_axe: 'rare',
+      gold_axe: 'epic', iron_sword: 'epic', diamond_axe: 'legendary', lava_sword: 'legendary', excalibur: 'mythic',
+      // 모자 · 신발 · 안경 · 특수
+      dino_hat: 'legendary', dia_hat: 'legendary', reddia_helmet: 'mythic',
+      leather_shoes: 'rare', angel_shoes: 'legendary', double_jump_shoes: 'mythic',
+      square_glasses: 'common', sunglasses: 'rare',
+      eraser_shield: 'rare', immortal_elixir: 'legendary', gator_necklace: 'epic', gator: 'epic', demon_necklace: 'mythic', demon: 'mythic',
+      // 마법석 (유니크는 현재 붉은 마법석 단독!)
+      animal_stone: 'epic', dragon_stone: 'legendary', demon_stone: 'mythic', red_stone: 'unique',
+      // 곡괭이
+      wood_pick: 'common', stone_pick: 'rare', iron_pick: 'rare', gold_pick: 'epic',
+      emerald_pick: 'legendary', mythril_pick: 'legendary', reddia_pick: 'mythic',
+      // 광물 · 주요 전리품
+      mine_stone: 'common', mine_iron: 'rare', mine_gold: 'epic', dia_shard: 'epic',
+      mine_emerald: 'legendary', mine_mythril: 'legendary', red_diamond: 'mythic', red_crystal: 'mythic', rainbow_reflect: 'mythic'
+    };
+    const getRarity = (id) => {
+      if (ITEM_RARITY[id]) return ITEM_RARITY[id];
+      const it = typeof LOOT_ITEMS !== 'undefined' ? LOOT_ITEMS[id] : null;
+      if (!it) return 'common';
+      if (it.price >= 50000000) return 'mythic';
+      if (it.price >= 1000000) return 'legendary';
+      if (it.price >= 10000) return 'epic';
+      if (it.price >= 150) return 'rare';
+      return 'common';
+    };
+    const rCls = (id) => 'r-' + getRarity(id);
+    const rBadge = (id) => {
+      const k = getRarity(id);
+      return `<span class="r-badge rb-${k}">${RARITY_INFO[k]?.name || '일반'}</span>`;
+    };
 
     // 🛡️ 방어구 8종 (가죽 · 청동 · 철 · 금 · 옥 · 사슴 · 다이아몬드 · 딱정벌레)
     const ARMORS = {
@@ -1452,10 +1563,11 @@
     };
     const ARMOR_KEYS = Object.keys(ARMORS);
 
-    // 🎩 모자 2종
+    // 🎩 모자/투구 3종
     const HATS = {
-      dino_hat: { id: 'dino_hat', name: '공룡 모자', icon: '🦖', craftOnly: true, hp: 1600, def: 0.08, desc: '[대장장이 제작] 최대 HP +1,600 · 피해 8% 감소!' },
-      dia_hat:  { id: 'dia_hat',  name: '다이아 모자', icon: '💎', diaPrice: 10, hp: 2400, def: 0.12, desc: '[다이아 10개] 최대 HP +2,400 · 피해 12% 감소!' }
+      dino_hat:      { id: 'dino_hat',      name: '공룡 모자',       icon: '🦖', craftOnly: true, hp: 1600, def: 0.08, desc: '[대장장이 제작] 최대 HP +1,600 · 피해 8% 감소!' },
+      dia_hat:       { id: 'dia_hat',       name: '다이아 모자',     icon: '💎', diaPrice: 10,    hp: 2400, def: 0.12, desc: '[다이아 10개] 최대 HP +2,400 · 피해 12% 감소!' },
+      reddia_helmet: { id: 'reddia_helmet', name: '레드다이아 투구', icon: '❤️‍🔥', craftOnly: true, hp: 6500, def: 0.18, desc: '[대장장이 제작 · 신화 투구] 최대 HP +6,500 · 피해 18% 감소!' }
     };
     const HAT_KEYS = Object.keys(HATS);
 
@@ -1656,6 +1768,16 @@
         id: 'emerald_armor', name: '에메랄드 갑옷', icon: '💚', kind: 'armor', targetId: 'emerald_armor',
         desc: '딱정벌레 갑옷 초월! 방어력 84% · 최대 HP +13,500! (에메랄드 30개)',
         gold: 0, mats: { mine_emerald: 30 }
+      },
+      {
+        id: 'reddia_helmet', name: '레드다이아 투구', icon: '❤️‍🔥', kind: 'hat', targetId: 'reddia_helmet',
+        desc: '[신화 등급 투구] 최대 HP +6,500 · 피해 18% 감소! (레드다이아 20개)',
+        gold: 0, mats: { red_diamond: 20 }
+      },
+      {
+        id: 'rainbow_rifle', name: '무지개 소총', icon: '🌈', kind: 'gun', targetId: 'rainbow_rifle',
+        desc: '[비밀적인 등급] 압도적 연사력 · 신화 소총 5배 이상급 최강 천상 무기!',
+        gold: 0, rubies: 10, diamonds: 30, mats: { rainbow_reflect: 3 }
       }
     ];
 
@@ -2075,6 +2197,67 @@
           { type: 'blood_demon', variant: 2, name: '태초의 혈귀 제왕',w: 102,h: 118, hp: 19500000000, dmg: 112000, spd: 260, xp: 100, loot: 'blood_blade', coinDrop: 3600000000, hop: true }
         ]
       },
+      // ── 💀 Lv.85+ 하드코어 던전 6종 (초고난이도 · 3.5배 골드 · 2.5배 XP · 처치 시 18% 다이아 드랍!) ──
+      hc_black_dragon: {
+        id: 'hc_black_dragon', isHardcore: true, name: '💀 [HC] Lv.85 각성한 검은용', short: '💀 각성 검은용', reqLv: 85, safe: false, pvp: false, worldW: 4800,
+        desc: '하드코어 던전 · 평균보다 훨씬 강한 각성 검은용 출현! (초고보상 + 💎 드랍)',
+        sky: ['#09040e', '#450a0a', '#991b1b'], ground: ['#18181b', '#09090b'], maxEnemies: 9,
+        mobs: [
+          { type: 'hc_black_dragon', variant: 0, name: '각성 암흑 비룡',   w: 116, h: 98,  hp: 450000000,  dmg: 28000, spd: 235, xp: 100, loot: 'black_scale', coinDrop: 170000000, hop: true, hcDia: 0.18 },
+          { type: 'hc_black_dragon', variant: 1, name: '각성한 검은용',    w: 140, h: 120, hp: 850000000,  dmg: 37000, spd: 225, xp: 100, loot: 'black_scale', coinDrop: 340000000, hop: true, hcDia: 0.18 },
+          { type: 'hc_black_dragon', variant: 2, name: '폭주 대각성 검은용',w: 170, h: 146, hp: 1600000000, dmg: 49000, spd: 230, xp: 100, loot: 'black_scale', coinDrop: 720000000, hop: true, hcDia: 0.25 }
+        ]
+      },
+      hc_stone_hydra: {
+        id: 'hc_stone_hydra', isHardcore: true, name: '💀 [HC] Lv.90 석조 히드라', short: '💀 석조 히드라', reqLv: 90, safe: false, pvp: false, worldW: 4900,
+        desc: '하드코어 던전 · 세 머리를 지닌 고대 석조 히드라 군단! (초고보상 + 💎 드랍)',
+        sky: ['#0f172a', '#334155', '#57534e'], ground: ['#44403c', '#1c1917'], maxEnemies: 9,
+        mobs: [
+          { type: 'hc_hydra', variant: 0, name: '쌍두 석조 히드라', w: 120, h: 106, hp: 1000000000, dmg: 40000, spd: 215, xp: 100, loot: 'doberman_core', coinDrop: 320000000, hcDia: 0.18 },
+          { type: 'hc_hydra', variant: 1, name: '석조 히드라',      w: 142, h: 122, hp: 1850000000, dmg: 52000, spd: 225, xp: 100, loot: 'doberman_core', coinDrop: 640000000, hcDia: 0.18 },
+          { type: 'hc_hydra', variant: 2, name: '고대 룬 석조히드라',w: 170, h: 144, hp: 3400000000, dmg: 68000, spd: 220, xp: 100, loot: 'doberman_core', coinDrop: 1300000000, hcDia: 0.25 }
+        ]
+      },
+      hc_lava_elephant: {
+        id: 'hc_lava_elephant', isHardcore: true, name: '💀 [HC] Lv.95 자이언트 용암 코끼리', short: '💀 용암 코끼리', reqLv: 95, safe: false, pvp: false, worldW: 5000,
+        desc: '하드코어 던전 · 마그마 갑옷을 두른 자이언트 용암 코끼리! (초고보상 + 💎 드랍)',
+        sky: ['#2a0606', '#9a3412', '#f97316'], ground: ['#b91c1c', '#1c1917'], maxEnemies: 8,
+        mobs: [
+          { type: 'hc_lava_elephant', variant: 0, name: '화염 용암 코끼리',     w: 140, h: 118, hp: 2200000000, dmg: 56000, spd: 175, xp: 100, loot: 'elephant_hide', coinDrop: 580000000, hcDia: 0.18 },
+          { type: 'hc_lava_elephant', variant: 1, name: '자이언트 용암 코끼리', w: 164, h: 138, hp: 4000000000, dmg: 73000, spd: 185, xp: 100, loot: 'elephant_hide', coinDrop: 1150000000, hcDia: 0.18 },
+          { type: 'hc_lava_elephant', variant: 2, name: '태양 마그마 맘모스',   w: 192, h: 160, hp: 7400000000, dmg: 96000, spd: 180, xp: 100, loot: 'elephant_hide', coinDrop: 2400000000, hcDia: 0.25 }
+        ]
+      },
+      hc_magnet_eraser: {
+        id: 'hc_magnet_eraser', isHardcore: true, name: '💀 [HC] Lv.100 자석석 지우개 기계', short: '💀 자석석 지우개', reqLv: 100, safe: false, pvp: false, worldW: 5100,
+        desc: '하드코어 던전 · 강력한 자기장을 내뿜는 자석석 지우개 기계 군단! (초고보상 + 💎 드랍)',
+        sky: ['#020617', '#1e1b4b', '#0284c7'], ground: ['#1e293b', '#09090b'], maxEnemies: 9,
+        mobs: [
+          { type: 'hc_magnet_eraser', variant: 0, name: '자석석 드론 지우개', w: 86,  h: 92,  hp: 4600000000,  dmg: 76000,  spd: 230, xp: 100, loot: 'mech_chip', coinDrop: 1100000000, hcDia: 0.18 },
+          { type: 'hc_magnet_eraser', variant: 1, name: '자석석 지우개 기계', w: 104, h: 110, hp: 8500000000,  dmg: 99000,  spd: 240, xp: 100, loot: 'mech_chip', coinDrop: 2200000000, hcDia: 0.18 },
+          { type: 'hc_magnet_eraser', variant: 2, name: '초전자 자석석 거신', w: 132, h: 136, hp: 15800000000, dmg: 130000, spd: 235, xp: 100, loot: 'mech_chip', coinDrop: 4600000000, hcDia: 0.25 }
+        ]
+      },
+      hc_giant_hydra: {
+        id: 'hc_giant_hydra', isHardcore: true, name: '💀 [HC] Lv.105 거대 히드라 사냥터', short: '💀 거대 히드라', reqLv: 105, safe: false, pvp: false, worldW: 5200,
+        desc: '하드코어 던전 · 맹독을 뿜는 초대형 거대 히드라 군단! (초고보상 + 💎 드랍)',
+        sky: ['#052e16', '#14532d', '#4c1d95'], ground: ['#1a2e05', '#09090b'], maxEnemies: 9,
+        mobs: [
+          { type: 'hc_giant_hydra', variant: 0, name: '맹독 거대 히드라', w: 146, h: 124, hp: 9600000000,  dmg: 108000, spd: 235, xp: 100, loot: 'centipede_venom', coinDrop: 2100000000, hcDia: 0.18 },
+          { type: 'hc_giant_hydra', variant: 1, name: '심연 거대 히드라', w: 168, h: 142, hp: 17500000000, dmg: 140000, spd: 245, xp: 100, loot: 'centipede_venom', coinDrop: 4200000000, hcDia: 0.18 },
+          { type: 'hc_giant_hydra', variant: 2, name: '종말의 대히드라',  w: 196, h: 166, hp: 32000000000, dmg: 185000, spd: 240, xp: 100, loot: 'centipede_venom', coinDrop: 8600000000, hcDia: 0.25 }
+        ]
+      },
+      hc_black_ghost: {
+        id: 'hc_black_ghost', isHardcore: true, name: '💀 [HC] Lv.110 검은 혼귀', short: '💀 검은 혼귀', reqLv: 110, safe: false, pvp: false, worldW: 5300,
+        desc: '최종 하드코어 던전 · 칠흑 원혼의 검은 혼귀 군단! (최고 보상 + 💎 드랍)',
+        sky: ['#05020a', '#3b0764', '#881337'], ground: ['#18181b', '#05020a'], maxEnemies: 9,
+        mobs: [
+          { type: 'hc_black_ghost', variant: 0, name: '원혼 검은 혼귀', w: 82,  h: 102, hp: 20000000000, dmg: 150000, spd: 265, xp: 100, loot: 'blood_blade', coinDrop: 4500000000, hop: true, hcDia: 0.20 },
+          { type: 'hc_black_ghost', variant: 1, name: '심연 검은 혼귀', w: 96,  h: 118, hp: 36000000000, dmg: 195000, spd: 280, xp: 100, loot: 'blood_blade', coinDrop: 9200000000, hop: true, hcDia: 0.20 },
+          { type: 'hc_black_ghost', variant: 2, name: '절대 어둠 혼귀왕',w: 122, h: 142, hp: 68000000000, dmg: 255000, spd: 275, xp: 100, loot: 'blood_blade', coinDrop: 19000000000, hop: true, hcDia: 0.30 }
+        ]
+      },
       // ── ⚔️ 레이드 던전 5종 (난이도 상향 · 5분마다 1회 · 파티 총합 입장) ──
       d_copper: {
         id: 'd_copper', isDungeon: true, name: '🟫 Lv.10 구리골렘 던전', short: '🟫 구리골렘 던전', reqLv: 10, safe: false, pvp: false, worldW: 1600,
@@ -2109,6 +2292,7 @@
     };
     const ZONE_KEYS = ['town', 'wild', 'eraser', 'rabbit', 'deer', 'mushroom', 'alligator', 'ladybug', 'lavagolem', 'elk', 'dino', 'whale', 'dragon', 'beetle', 'outlaw', 'golem', 'angel', 'demon', 'black_dragon', 'doberman', 'elephant', 'mech_eraser', 'centipede', 'blood_demon'];
     const DEMON_ZONE_KEYS = ['blue_demon', 'gargoyle_zone', 'demon_zombie'];
+    const HARDCORE_ZONE_KEYS = ['hc_black_dragon', 'hc_stone_hydra', 'hc_lava_elephant', 'hc_magnet_eraser', 'hc_giant_hydra', 'hc_black_ghost'];
     const DUNGEON_KEYS = ['d_copper', 'd_diaore', 'd_diadragon', 'd_firedragon', 'd_transcendent'];
 
     // 시작의 마을 구간 경계 (0~1450: 금문교 · 1450~5650: 대들판 3배 · 5650~8000: 마을 · 8000~10000: 갈대 들판 · 10000~11200: 검투장)
@@ -2600,7 +2784,7 @@
         z.reward.xp = Math.round(need * Math.max(0.16, 0.40 - tier * 0.01));
       } else if (z.id !== 'wild' && z.mobs) {
         const killsPerLv = 5 + tier * 3.8 + Math.pow(tier, 1.55) * 1.65;
-        const realmBonus = z.isDemonRealm ? 1.25 : (z.id === 'angel' ? 1.06 : 1.0);
+        const realmBonus = z.isHardcore ? 2.50 : (z.isDemonRealm ? 1.25 : (z.id === 'angel' ? 1.06 : 1.0));
         const base = (need / killsPerLv) * realmBonus;
         const mults = [0.85, 1.22, 1.85];
         z.mobs.forEach((m, i) => { m.xp = Math.max(10, Math.round(base * (mults[i] || 1))); });
@@ -2640,6 +2824,7 @@
         equippedGlasses: null,
         ownedStones: {},
         equippedStone: null,
+        equippedStone2: null,
         rebalanceV1Done: false,
         ownedAxes: {},
         equippedAxe: null,
@@ -2748,6 +2933,7 @@
       const eqGlasses = (raw.equippedGlasses && ownedGlasses[raw.equippedGlasses] && GLASSES[raw.equippedGlasses]) ? raw.equippedGlasses : null;
       const ownedStones = raw.ownedStones && typeof raw.ownedStones === 'object' ? raw.ownedStones : {};
       const eqStone = (raw.equippedStone && ownedStones[raw.equippedStone] && MAGIC_STONES[raw.equippedStone]) ? raw.equippedStone : null;
+      const eqStone2 = (raw.equippedStone2 && raw.equippedStone2 !== eqStone && ownedStones[raw.equippedStone2] && MAGIC_STONES[raw.equippedStone2]) ? raw.equippedStone2 : null;
       const normLv = Math.max(1, Math.floor(Number(raw.level) || 1));
       const rawXp = Math.max(0, Math.floor(Number(raw.xp) || 0));
       const capXp = xpNeededFor(normLv);
@@ -2776,6 +2962,7 @@
         equippedGlasses: eqGlasses,
         ownedStones,
         equippedStone: eqStone,
+        equippedStone2: eqStone2,
         rebalanceV1Done: !!raw.rebalanceV1Done,
         ownedAxes,
         equippedAxe: eqAxe,
@@ -3011,9 +3198,9 @@
     }
 
     async function sendPvpHit(targetKey, dmg, fromX) {
-      const st = getStone();
-      const finalDmg = st?.fireBonus ? Math.round(dmg * (1 + st.fireBonus)) : dmg;
-      const curse = !!(st?.curseChance && Math.random() < st.curseChance);
+      const ss = getStoneStats();
+      const finalDmg = ss.fireBonus > 0 ? Math.round(dmg * (1 + ss.fireBonus)) : dmg;
+      const curse = !!(ss.curseChance > 0 && Math.random() < ss.curseChance);
       try {
         await push(ref(db, `pvpHits/${targetKey}`), {
           dmg: finalDmg, curse, fromX: Math.round(fromX), by: account.nick, byKey: getMySessionKey(), byGuild: save.guildId || '', t: Date.now()
@@ -3033,6 +3220,7 @@
           shoe: save.equippedShoe || null,
           glasses: save.equippedGlasses || null,
           stone: (save.level >= 30 && save.equippedStone) ? save.equippedStone : null,
+          stone2: (save.level >= 100 && save.equippedStone2) ? save.equippedStone2 : null,
           axe: axeMode ? save.equippedAxe : null,
           guildId: save.guildId || null,
           guildName: save.guildName || '',
@@ -3155,6 +3343,10 @@
           playNoise(0.24, 0.22, 1600);
           playTone(210, 48, 0.18, 'sawtooth', 0.15);
           playTone(1320, 880, 0.10, 'sine', 0.07);
+        } else if (kind === 'rainbow') {
+          const baseF = 880 + (Date.now() % 7) * 140;
+          playTone(baseF, baseF * 0.45, 0.07, 'sine', 0.11);
+          playTone(baseF * 1.5, baseF * 0.8, 0.055, 'triangle', 0.08);
         }
         else if (kind === 'rifle') { playNoise(0.30, 0.22, 1800); playTone(130, 32, 0.22, 'sawtooth', 0.16); setTimeout(() => playTone(920, 1340, 0.06, 'triangle', 0.06), 220); }
         else { playNoise(0.14, 0.15, 1900); playTone(220, 65, 0.10, 'square', 0.10); }
@@ -3257,7 +3449,23 @@
     const getShoe = () => (save.equippedShoe && save.ownedShoes?.[save.equippedShoe]) ? SHOES[save.equippedShoe] : null;
     const getGlasses = () => (save.equippedGlasses && save.ownedGlasses?.[save.equippedGlasses]) ? GLASSES[save.equippedGlasses] : null;
     const getStone = () => (save.level >= 30 && save.equippedStone && save.ownedStones?.[save.equippedStone]) ? MAGIC_STONES[save.equippedStone] : null;
-    const getPlayerDef = () => Math.min(0.88, (getArmor()?.def || 0) + (getHat()?.def || 0));
+    const getStone2 = () => (save.level >= 100 && save.equippedStone2 && save.equippedStone2 !== save.equippedStone && save.ownedStones?.[save.equippedStone2]) ? MAGIC_STONES[save.equippedStone2] : null;
+    const getStones = () => [getStone(), getStone2()].filter(Boolean);
+    const getStoneStats = () => {
+      const r = { hpMult: 1, atkMult: 1, xpMult: 1, goldMult: 1, fireBonus: 0, critBonus: 0, curseChance: 0, rainbowBoost: false };
+      getStones().forEach(s => {
+        if (s.hpMult) r.hpMult *= s.hpMult;
+        if (s.atkMult) r.atkMult *= s.atkMult;
+        if (s.xpMult) r.xpMult *= s.xpMult;
+        if (s.goldMult) r.goldMult *= s.goldMult;
+        if (s.fireBonus) r.fireBonus += s.fireBonus;
+        if (s.critBonus) r.critBonus += s.critBonus;
+        if (s.curseChance) r.curseChance = Math.min(0.85, r.curseChance + s.curseChance);
+        if (s.rainbowBoost) r.rainbowBoost = true;
+      });
+      return r;
+    };
+    const getPlayerDef = () => Math.min(0.90, (getArmor()?.def || 0) + (getHat()?.def || 0));
     const isDemonCursed = () => !!ZONES[currentZone]?.isDemonRealm;
     let revolverBirdStreak = 0;
     let westContest = { active: false, timer: 0, score: 0, targets: [], spawnCd: 0 };
@@ -3382,7 +3590,8 @@
     const getPlayerMaxHp = () => {
       let base = maxHpFor(save.level) + (getArmor()?.hp || 0) + (getHat()?.hp || 0) + (getShoe()?.hp || 0);
       if (save.equippedNecklace === 'demon') base = Math.round(base * 1.20);
-      if (getStone()?.hpMult) base = Math.round(base * getStone().hpMult);
+      const ss = getStoneStats();
+      if (ss.hpMult !== 1) base = Math.round(base * ss.hpMult);
       if (isDemonCursed()) base = Math.max(10, Math.round(base * 0.50));
       if (player.stoneCursedTimer > 0) base = Math.max(10, Math.round(base * 0.70));
       return base;
@@ -3396,13 +3605,13 @@
     const getPickaxe = () => (save.equippedPickaxe && save.ownedPickaxes?.[save.equippedPickaxe]) ? PICKAXES[save.equippedPickaxe] : null;
     const getGunDmg = (id = save.equippedGun) => {
       let d = (GUNS[id] || GUNS.basic_pistol).dmg * lvAtkMult(save.level) * getEnhanceMult(id);
-      if (getStone()?.atkMult) d *= getStone().atkMult;
+      d *= getStoneStats().atkMult;
       if (isDemonCursed()) d *= 0.50;
       if (player.stoneCursedTimer > 0) d *= 0.70;
       return Math.max(1, Math.round(d));
     };
-    const getGoldMult = () => (save.equippedNecklace === 'demon' ? 1.20 : (save.equippedNecklace === 'gator' ? 1.10 : 1.0)) * (getStone()?.goldMult || 1.0);
-    const getXpMult = () => (save.equippedNecklace === 'demon' ? 1.20 : 1.0) * (getStone()?.xpMult || 1.0);
+    const getGoldMult = () => (save.equippedNecklace === 'demon' ? 1.20 : (save.equippedNecklace === 'gator' ? 1.10 : 1.0)) * getStoneStats().goldMult;
+    const getXpMult = () => (save.equippedNecklace === 'demon' ? 1.20 : 1.0) * getStoneStats().xpMult;
     const applyGoldBonus = (amt) => Math.round(amt * getGoldMult());
 
     // ⛏️ 광산 광맥 노드 & 채굴 함수
@@ -3420,7 +3629,7 @@
 
     function rollPickaxeOre(pick) {
       if (pick.rareRolls) {
-        const boost = !!getStone()?.rainbowBoost;
+        const boost = getStoneStats().rainbowBoost;
         let r = Math.random() * 100, acc = 0;
         for (const rr of pick.rareRolls) {
           const p = (boost && rr.boostP) ? rr.boostP : rr.p;
@@ -3909,7 +4118,7 @@
         targets.forEach(({ e }) => {
           const idx = enemies.indexOf(e);
           if (idx >= 0) {
-            hitEnemy(e, beamDmg, Math.random() < Math.min(1, g.crit + (getStone()?.critBonus || 0)), Math.sign(dx || 1) * 240);
+            hitEnemy(e, beamDmg, Math.random() < Math.min(1, g.crit + getStoneStats().critBonus), Math.sign(dx || 1) * 240);
             if (e.hp <= 0) killEnemy(idx);
           }
         });
@@ -3930,15 +4139,16 @@
           x: mx, y: my, prevX: cx, prevY: cy,
           vx: Math.cos(ang) * g.speed, vy: Math.sin(ang) * g.speed,
           dmg: getGunDmg(g.id),
-          crit: Math.min(1, g.crit + (getStone()?.critBonus || 0)), pierce: g.pierce, explosive: g.explosive || 0,
+          crit: Math.min(1, g.crit + getStoneStats().critBonus), pierce: g.pierce, explosive: g.explosive || 0,
           hits: new Set(), fromPlayer: true, isRevolver: isRevShot, hitBird: false,
-          col: (g.id === 'mythic_rifle' || g.id === 'golden_revolver') ? '#fde047' : (g.id === 'energy_rifle' ? '#e879f9' : (g.id === 'energy_pistol' ? '#22d3ee' : (g.id === 'rpg' ? '#ef4444' : (g.id === 'sniper_rifle' ? '#34d399' : (g.id === 'bolt_rifle' ? '#fde047' : (g.id === 'adv_pistol' || g.id === 'k2_rifle' ? '#38bdf8' : '#fef08a')))))),
-          thick: g.id === 'mythic_rifle' ? 6.5 : (g.id === 'golden_revolver' ? 5.8 : (g.id === 'energy_rifle' ? 6 : (g.id === 'rpg' ? 7 : (g.id === 'sniper_rifle' || g.id === 'energy_pistol' ? 5 : (g.id === 'bolt_rifle' ? 4.5 : 3.2))))),
+          col: g.isRainbow ? `hsl(${Math.floor((worldTime * 480 + Math.random() * 60) % 360)}, 98%, 64%)`
+            : ((g.id === 'mythic_rifle' || g.id === 'golden_revolver') ? '#fde047' : (g.id === 'energy_rifle' ? '#e879f9' : (g.id === 'energy_pistol' ? '#22d3ee' : (g.id === 'rpg' ? '#ef4444' : (g.id === 'sniper_rifle' ? '#34d399' : (g.id === 'bolt_rifle' ? '#fde047' : (g.id === 'adv_pistol' || g.id === 'k2_rifle' ? '#38bdf8' : '#fef08a'))))))),
+          thick: g.isRainbow ? 7.8 : (g.id === 'mythic_rifle' ? 6.5 : (g.id === 'golden_revolver' ? 5.8 : (g.id === 'energy_rifle' ? 6 : (g.id === 'rpg' ? 7 : (g.id === 'sniper_rifle' || g.id === 'energy_pistol' ? 5 : (g.id === 'bolt_rifle' ? 4.5 : 3.2)))))),
           life: g.id === 'sniper_rifle' ? 1.5 : 1.15
         });
       }
 
-      if (!['rpg', 'beam_rifle', 'mythic_rifle', 'energy_bayonet'].includes(g.id)) {
+      if (!['rpg', 'beam_rifle', 'mythic_rifle', 'energy_bayonet', 'rainbow_rifle'].includes(g.id)) {
         shells.push({
           x: cx + Math.cos(ang) * 14, y: cy + Math.sin(ang) * 14 - 4,
           vx: -player.facing * (70 + Math.random() * 80), vy: -150 - Math.random() * 90,
@@ -4090,7 +4300,7 @@
 
       const dmg = isEnergyBayonet
         ? Math.round(getGunDmg('energy_bayonet') * (g.meleeMult || 3.0))
-        : Math.max(1, Math.round((axe ? axe.dmg * (isExcalibur ? 2.1 : (isLavaAxe ? 1.45 : 1.05)) : 14) * lvAtkMult(save.level) * (getStone()?.atkMult || 1) * (isDemonCursed() ? 0.5 : 1)));
+        : Math.max(1, Math.round((axe ? axe.dmg * (isExcalibur ? 2.1 : (isLavaAxe ? 1.45 : 1.05)) : 14) * lvAtkMult(save.level) * getStoneStats().atkMult * (isDemonCursed() ? 0.5 : 1)));
       const reachX = isExcalibur ? 135 : (isEnergyBayonet ? 105 : (isLavaAxe ? 78 : 64));
 
       for (let i = enemies.length - 1; i >= 0; i--) {
@@ -4189,13 +4399,13 @@
     }
 
     function hitEnemy(e, rawDmg, isCrit, kbX) {
-      const st = getStone();
+      const ss = getStoneStats();
       const baseDmg = isCrit ? Math.round(rawDmg * 1.65) : rawDmg;
-      const fireBonusDmg = st?.fireBonus ? Math.max(1, Math.round(baseDmg * st.fireBonus)) : 0;
+      const fireBonusDmg = ss.fireBonus > 0 ? Math.max(1, Math.round(baseDmg * ss.fireBonus)) : 0;
       const totalDmg = baseDmg + fireBonusDmg;
 
       // 😈 악마 마법석: 30% 확률로 3초 동안 저주 (상대 공/체 -30%)
-      if (st?.curseChance && Math.random() < st.curseChance) {
+      if (ss.curseChance > 0 && Math.random() < ss.curseChance) {
         if (!e.cursedT || e.cursedT <= 0) {
           e.origMaxHp = e.maxHp;
           e.origDmg = e.dmg;
@@ -4397,6 +4607,10 @@
       gainXp(e.xp, cx, e.y);
       drops.push({ kind: 'loot', itemId: e.loot, x: cx, y: cy - 8, vx: (Math.random() - 0.5) * 160, vy: -220 - Math.random() * 90, life: 16 });
       if (e.coinDrop > 0) drops.push({ kind: 'coin', val: e.coinDrop, x: cx + 10, y: cy - 8, vx: (Math.random() - 0.5) * 180, vy: -240 - Math.random() * 80, life: 16 });
+      if (e.hcDia && Math.random() < e.hcDia * 0.02) {
+        save.diamonds += 1;
+        floatText(cx, cy - 42, '💎 하드코어 보상 다이아 +1!', '#7dd3fc', 17);
+      }
 
       // 🌋 악마 44마리 처치 시 마계의 문 자동 개방 → 거대 가고일 대결 자동 시작!
       if (e.type === 'demon' && currentZone === 'demon') {
@@ -4452,7 +4666,7 @@
           85: '🎉 [🖤 일반 Lv.85 검은 용 사냥터]가 해금되었습니다!',
           90: '🎉 [🐕 Lv.90 석조 도베르만 괴수 사냥터]가 해금되었습니다!',
           95: '🎉 [🐘 Lv.95 거대 코끼리 사냥터]가 해금되었습니다!',
-          100: '🎉 [🤖 기계 지우개 사냥터 · 🤖 지우개 기계 박사 보스전 · ⚔️ 영검의 초월자 던전] 해금!',
+          100: '🎉 [🔮 마법석 2슬롯 해금] · [🤖 기계 지우개 · 지우개 박사 · 영검의 초월자] 해금!',
           105: '🎉 [🐛 Lv.105 거대 지네 사냥터]가 해금되었습니다!',
           110: '🎉 [🩸 Lv.110 혈귀 사냥터]가 해금되었습니다!'
         };
@@ -5441,7 +5655,7 @@
             for (let p = 0; p < 5; p++) { const a = (p / 5) * 6.28; ctx.beginPath(); ctx.arc(fx + Math.cos(a) * 20, GROUND_Y - 170 + Math.sin(a) * 20, 14, 0, 6.28); ctx.fill(); }
             ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(fx, GROUND_Y - 170, 12, 0, 6.28); ctx.fill();
           }
-        } else if (currentZone === 'lavagolem' || currentZone === 'd_firedragon') {
+        } else if (currentZone === 'lavagolem' || currentZone === 'd_firedragon' || currentZone === 'hc_lava_elephant') {
           ctx.fillStyle = '#1c1917';
           for (let i = 0; i < 6; i++) {
             const vx = ((i * 250 - camX * 0.3) % (W + 250) + (W + 250)) % (W + 250) - 100;
@@ -5498,7 +5712,7 @@
             ctx.fillStyle = '#18181b';
             ctx.beginPath(); ctx.moveTo(sx - 45, GROUND_Y); ctx.lineTo(sx, 210 + (i % 2) * 55); ctx.lineTo(sx + 45, GROUND_Y); ctx.closePath(); ctx.fill();
           }
-        } else if (currentZone === 'black_dragon' || currentZone === 'blood_demon') {
+        } else if (currentZone === 'black_dragon' || currentZone === 'blood_demon' || currentZone === 'hc_black_dragon' || currentZone === 'hc_black_ghost') {
           // 🖤 암흑 성채 / 🩸 혈귀의 붉은 달 성
           if (currentZone === 'blood_demon') {
             ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(W * 0.78, 125, 62, 0, 6.28); ctx.fill();
@@ -5511,7 +5725,7 @@
             ctx.fillStyle = '#dc2626'; ctx.fillRect(bx + 32, GROUND_Y - 210, 16, 42);
             ctx.fillStyle = '#09090b';
           }
-        } else if (currentZone === 'doberman') {
+        } else if (currentZone === 'doberman' || currentZone === 'hc_stone_hydra') {
           // 🐕 석조 신전 기둥 폐허
           for (let i = 0; i < 6; i++) {
             const px = ((i * 225 - camX * 0.35) % (W + 225) + (W + 225)) % (W + 225) - 70;
@@ -5525,7 +5739,7 @@
             ctx.fillStyle = '#78350f'; ctx.fillRect(ax - 7, GROUND_Y - 175, 14, 175);
             ctx.fillStyle = '#3f6212'; ctx.beginPath(); ctx.ellipse(ax, GROUND_Y - 180, 74, 22, 0, 0, 6.28); ctx.fill();
           }
-        } else if (currentZone === 'mech_eraser' || currentZone === 'd_dr_eraser') {
+        } else if (currentZone === 'mech_eraser' || currentZone === 'd_dr_eraser' || currentZone === 'hc_magnet_eraser') {
           // 🤖 강철 기계 공장 & 톱니바퀴
           for (let i = 0; i < 6; i++) {
             const mx = ((i * 220 - camX * 0.34) % (W + 220) + (W + 220)) % (W + 220) - 80;
@@ -5533,7 +5747,7 @@
             ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
             ctx.beginPath(); ctx.arc(mx + 22, GROUND_Y - 210 + (i % 2) * 45, 26, 0, 6.28); ctx.stroke();
           }
-        } else if (currentZone === 'centipede') {
+        } else if (currentZone === 'centipede' || currentZone === 'hc_giant_hydra') {
           // 🐛 독안개 동굴 종유석
           ctx.fillStyle = '#14532d';
           for (let i = 0; i < 8; i++) {
@@ -6485,6 +6699,64 @@
         ctx.fillStyle = '#f43f5e';
         ctx.beginPath(); ctx.moveTo(-8, -h * 0.88); ctx.lineTo(-16, -h * 1.12); ctx.lineTo(-2, -h * 0.88); ctx.fill();
         ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.arc(dir * 6 - 7, -h * 0.64, 4.2, 0, 6.28); ctx.arc(dir * 6 + 7, -h * 0.64, 4.2, 0, 6.28); ctx.fill();
+      } else if (e.type === 'hc_black_dragon') {
+        // 💀 각성한 검은용 (붉은 번개 각성 오라 + 거대 흑룡)
+        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.ellipse(0, -h * 0.52, w * 0.64 + Math.sin(worldTime * 14) * 5, h * 0.58, 0, 0, 6.28); ctx.stroke();
+        const flap = Math.sin(worldTime * 13 + (e.seed || 0)) * 20;
+        ctx.fillStyle = hitCol || '#09090b'; ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(-dir * 8, -h * 0.58); ctx.lineTo(-dir * w * 0.85, -h * 1.12 + flap); ctx.lineTo(-dir * w * 0.44, -h * 0.34); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(-w * 0.45, -h * 0.90, w * 0.90, h * 0.88, 14); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(dir * w * 0.20, -h * 0.68, 6.5, 0, 6.28); ctx.fill();
+      } else if (e.type === 'hc_hydra' || e.type === 'hc_giant_hydra') {
+        // 💀 석조 히드라 / 거대 히드라 (3개의 뱀 머리 + 굵은 몸통)
+        const isVen = e.type === 'hc_giant_hydra';
+        const bc = hitCol || (isVen ? '#14532d' : '#57534e');
+        const trim = isVen ? '#a855f7' : '#f43f5e';
+        ctx.fillStyle = bc; ctx.strokeStyle = trim; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(0, -h * 0.34, w * 0.44, h * 0.34, 0, 0, 6.28); ctx.fill(); ctx.stroke();
+        [-0.30, 0, 0.30].forEach((off, idx) => {
+          const sway = Math.sin(worldTime * 7 + idx * 1.7) * 12;
+          const hx = dir * w * 0.22 + off * w * 0.72 + sway;
+          const hy = -h * (idx === 1 ? 0.96 : 0.84);
+          ctx.strokeStyle = bc; ctx.lineWidth = 14; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(off * 24, -h * 0.45); ctx.quadraticCurveTo(hx * 0.6, -h * 0.75, hx, hy); ctx.stroke();
+          ctx.fillStyle = bc; ctx.strokeStyle = trim; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.ellipse(hx, hy, 18, 13, 0, 0, 6.28); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = isVen ? '#4ade80' : '#ef4444'; ctx.beginPath(); ctx.arc(hx + dir * 6, hy - 2, 4, 0, 6.28); ctx.fill();
+        });
+      } else if (e.type === 'hc_lava_elephant') {
+        // 💀 자이언트 용암 코끼리 (흑요석 + 붉은 용암 균열 + 불타는 상아)
+        ctx.fillStyle = hitCol || '#1c1917'; ctx.strokeStyle = '#f97316'; ctx.lineWidth = 3.5;
+        ctx.fillRect(-w * 0.36, -h * 0.36, 20, h * 0.36); ctx.fillRect(w * 0.16, -h * 0.36, 20, h * 0.36);
+        ctx.beginPath(); ctx.ellipse(0, -h * 0.62, w * 0.49, h * 0.39, 0, 0, 6.28); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-w * 0.25, -h * 0.80); ctx.lineTo(0, -h * 0.56); ctx.lineTo(w * 0.20, -h * 0.38); ctx.stroke();
+        ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 15; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(dir * w * 0.38, -h * 0.64); ctx.quadraticCurveTo(dir * w * 0.64, -h * 0.42, dir * w * 0.54, -h * 0.16); ctx.stroke();
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.moveTo(dir * w * 0.34, -h * 0.54); ctx.quadraticCurveTo(dir * w * 0.58, -h * 0.52, dir * w * 0.68, -h * 0.74); ctx.stroke();
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(dir * w * 0.30, -h * 0.72, 5.5, 0, 6.28); ctx.fill();
+      } else if (e.type === 'hc_magnet_eraser') {
+        // 💀 자석석 지우개 기계 (U자 자석 코일 + 전기 자기장 링)
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, -h * 0.52, w * 0.60 + Math.sin(worldTime * 16) * 4, 0, 6.28); ctx.stroke();
+        ctx.fillStyle = hitCol || '#1e293b'; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(-w * 0.46, -h * 0.92, w * 0.92, h * 0.84, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ef4444'; ctx.fillRect(-w * 0.46, -h * 0.92, w * 0.46, h * 0.24);
+        ctx.fillStyle = '#2563eb'; ctx.fillRect(0, -h * 0.92, w * 0.46, h * 0.24);
+        ctx.fillStyle = '#fde047'; ctx.fillRect(-w * 0.28, -h * 0.58, w * 0.56, 9);
+      } else if (e.type === 'hc_black_ghost') {
+        // 💀 검은 혼귀 (떠다니는 칠흑 유령 + 보라·핑크 다크매터 불꽃)
+        const fY = Math.sin(worldTime * 7 + (e.seed || 0)) * 9;
+        ctx.fillStyle = hitCol || '#09090b'; ctx.strokeStyle = '#ec4899'; ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.44, -h * 0.14 + fY); ctx.quadraticCurveTo(-w * 0.48, -h + fY, 0, -h + fY);
+        ctx.quadraticCurveTo(w * 0.48, -h + fY, w * 0.44, -h * 0.14 + fY);
+        ctx.lineTo(w * 0.22, -h * 0.26 + fY); ctx.lineTo(0, -h * 0.08 + fY); ctx.lineTo(-w * 0.22, -h * 0.26 + fY);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath(); ctx.arc(dir * 6 - 10, -h * 0.68 + fY, 5.5, 0, 6.28); ctx.arc(dir * 6 + 10, -h * 0.68 + fY, 5.5, 0, 6.28); ctx.fill();
       } else if (e.type === 'dragon' || e.type === 'black_dragon' || e.type === 'boss_diadragon' || e.type === 'boss_firedragon') {
         const drc = hitCol || (e.type === 'black_dragon' ? ['#18181b', '#09090b', '#27272a'][e.variant || 0] : (e.type === 'boss_diadragon' ? '#38bdf8' : (e.type === 'boss_firedragon' ? '#dc2626' : ['#b91c1c', '#1e1b4b', '#eab308'][e.variant || 0])));
         const trim = e.type === 'black_dragon' ? '#ef4444' : (e.type === 'boss_diadragon' ? '#e0f2fe' : '#fde047');
@@ -6680,7 +6952,15 @@
       ctx.translate(-recoilPx, 0);
       ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.8;
 
-      if (g.id === 'energy_bayonet') {
+      if (g.id === 'rainbow_rifle') {
+        // 🌈 비밀적인 등급 무지개 소총 (흑백 프리즘 바디 + 실시간 무지개 코어)
+        const hue = Math.floor((worldTime * 220) % 360);
+        ctx.fillStyle = '#09090b'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+        ctx.fillRect(-18, -7, 92, 14); ctx.strokeRect(-18, -7, 92, 14);
+        ctx.fillStyle = `hsl(${hue}, 98%, 62%)`;
+        ctx.fillRect(2, -4, 62, 8);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(10, -1.8, 52, 3.6);
+      } else if (g.id === 'energy_bayonet') {
         // ⚔️ 에너지 총검 (미래형 총몸 + 앞쪽 발광 에너지 착검 칼날)
         ctx.fillStyle = '#0f172a'; ctx.fillRect(-14, -6, 64, 11); ctx.strokeRect(-14, -6, 64, 11);
         ctx.fillStyle = '#22d3ee'; ctx.fillRect(4, -3, 40, 4);
@@ -6784,7 +7064,7 @@
       ctx.restore();
     }
 
-    function drawPlayerAccessories(c, facing, h, hatId, glassesId, shoeId, stoneId, t) {
+    function drawPlayerAccessories(c, facing, h, hatId, glassesId, shoeId, stoneId, t, stoneId2 = null) {
       // 🥾 신발
       if (shoeId === 'double_jump_shoes') {
         c.fillStyle = '#0284c7'; c.strokeStyle = '#e0f2fe'; c.lineWidth = 1.8;
@@ -6831,20 +7111,30 @@
         c.lineTo(0, -h - 22); c.lineTo(7, -h - 7); c.lineTo(18, -h - 16); c.lineTo(20, -h + 2);
         c.closePath(); c.fill(); c.stroke();
         c.fillStyle = '#ffffff'; c.beginPath(); c.arc(0, -h - 9, 3.5, 0, 6.28); c.fill();
+      } else if (hatId === 'reddia_helmet') {
+        // ❤️‍🔥 신화 레드다이아 투구 (붉은 결정 뿔 + 바이저)
+        c.fillStyle = '#be123c'; c.strokeStyle = '#fda4af'; c.lineWidth = 2.2;
+        c.beginPath(); c.roundRect(-22, -h - 15, 44, 24, [13, 13, 4, 4]); c.fill(); c.stroke();
+        c.fillStyle = '#ef4444';
+        c.beginPath(); c.moveTo(-14, -h - 15); c.lineTo(-22, -h - 28); c.lineTo(-6, -h - 15); c.fill(); c.stroke();
+        c.beginPath(); c.moveTo(14, -h - 15); c.lineTo(22, -h - 28); c.lineTo(6, -h - 15); c.fill(); c.stroke();
+        c.fillStyle = '#fde047'; c.beginPath(); c.moveTo(0, -h - 14); c.lineTo(5, -h - 6); c.lineTo(0, -h + 2); c.lineTo(-5, -h - 6); c.closePath(); c.fill();
       }
-      // 🔮 마법석 (주위를 떠다니는 보석)
-      if (stoneId) {
-        const ox = -facing * 28 + Math.cos(t * 3.2) * 5;
-        const oy = -h - 8 + Math.sin(t * 4.5) * 6;
-        const isDra = stoneId === 'dragon_stone', isAni = stoneId === 'animal_stone', isRed = stoneId === 'red_stone';
+      // 🔮 마법석 (최대 2개 주위 부유)
+      [stoneId, stoneId2].forEach((sid, idx) => {
+        if (!sid) return;
+        const side = idx === 0 ? -facing : facing;
+        const ox = side * 28 + Math.cos(t * 3.2 + idx * 3.1) * 5;
+        const oy = -h - 8 - idx * 8 + Math.sin(t * 4.5 + idx * 2.2) * 6;
+        const isDra = sid === 'dragon_stone', isAni = sid === 'animal_stone', isRed = sid === 'red_stone';
         c.save(); c.translate(ox, oy);
-        c.fillStyle = isRed ? 'rgba(244, 63, 94, 0.42)' : (isAni ? 'rgba(52, 211, 153, 0.36)' : (isDra ? 'rgba(249, 115, 22, 0.32)' : 'rgba(192, 132, 252, 0.34)'));
+        c.fillStyle = isRed ? 'rgba(244, 63, 94, 0.44)' : (isAni ? 'rgba(52, 211, 153, 0.36)' : (isDra ? 'rgba(249, 115, 22, 0.32)' : 'rgba(192, 132, 252, 0.34)'));
         c.beginPath(); c.arc(0, 0, isRed ? 14 : 12, 0, 6.28); c.fill();
         c.fillStyle = isRed ? '#ef4444' : (isAni ? '#10b981' : (isDra ? '#f97316' : '#a855f7'));
         c.strokeStyle = isRed ? '#fef08a' : (isAni ? '#fef08a' : (isDra ? '#fef08a' : '#f43f5e')); c.lineWidth = 1.8;
         c.beginPath(); c.moveTo(0, -8); c.lineTo(6, 0); c.lineTo(0, 8); c.lineTo(-6, 0); c.closePath(); c.fill(); c.stroke();
         c.restore();
-      }
+      });
     }
 
     function drawMyPlayer() {
@@ -6908,7 +7198,7 @@
       ctx.fillStyle = '#0f172a';
       ctx.beginPath(); ctx.arc(ex - 6 + player.facing * 2, ey, 2.5, 0, 6.28); ctx.fill();
       ctx.beginPath(); ctx.arc(ex + 6 + player.facing * 2, ey, 2.5, 0, 6.28); ctx.fill();
-      drawPlayerAccessories(ctx, player.facing, player.h, save.equippedHat, save.equippedGlasses, save.equippedShoe, getStone()?.id || null, worldTime);
+      drawPlayerAccessories(ctx, player.facing, player.h, save.equippedHat, save.equippedGlasses, save.equippedShoe, getStone()?.id || null, worldTime, getStone2()?.id || null);
 
       ctx.fillStyle = '#fde047'; ctx.font = 'bold 12px Pretendard, sans-serif'; ctx.textAlign = 'center';
       ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
@@ -6974,7 +7264,7 @@
       const ex = (op.f || 1) * 6;
       ctx.fillStyle = '#fff'; ctx.fillRect(ex - 9, -39, 7, 10); ctx.fillRect(ex + 2, -39, 7, 10);
       ctx.fillStyle = '#0f172a'; ctx.fillRect(ex - 7, -35, 3, 4); ctx.fillRect(ex + 4, -35, 3, 4);
-      drawPlayerAccessories(ctx, op.f || 1, 56, op.hat || null, op.glasses || null, op.shoe || null, op.stone || null, worldTime);
+      drawPlayerAccessories(ctx, op.f || 1, 56, op.hat || null, op.glasses || null, op.shoe || null, op.stone || null, worldTime, op.stone2 || null);
       ctx.fillStyle = ally ? '#6ee7b7' : (currentZone === 'wild' ? '#fda4af' : '#7dd3fc');
       ctx.font = 'bold 11.5px Pretendard, sans-serif'; ctx.textAlign = 'center';
       ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
@@ -7092,9 +7382,9 @@
       const grid = document.getElementById('gun-grid');
       grid.innerHTML = GUN_KEYS.map(id => {
         const g = GUNS[id], owned = !!save.ownedGuns[id], eq = save.equippedGun === id;
-        return `<div class="g-card ${eq ? 'equipped' : ''}">
+        return `<div class="g-card ${rCls(id)} ${eq ? 'equipped' : ''}">
           <div style="font-size:30px;">${g.icon}</div>
-          <div style="font-size:14.5px; font-weight:900;">[${g.key}] ${g.name}${getGunEnhance(id) > 0 ? ` <span style="color:#fde047;">+${getGunEnhance(id)}</span>` : ''}</div>
+          <div style="font-size:14px; font-weight:900;">[${g.key}] ${g.name}${rBadge(id)}${getGunEnhance(id) > 0 ? ` <span style="color:#fde047;">+${getGunEnhance(id)}</span>` : ''}</div>
           <div class="g-stat">공격력 ${formatNum(getGunDmg(id))} · 탄창 ${g.mag}발 · ${g.explosive ? '💥 광역폭발' : `관통 ${g.pierce}`}<br/>${g.auto ? '⚡ 연사 지원' : '🎯 단발'} · 치명타 ${Math.round(g.crit * 100)}%</div>
           <div class="g-stat" style="color:#cbd5e1; flex:1;">${g.desc}</div>
           ${eq ? `<button class="nav-btn accent" style="width:100%;" disabled>✓ 장착 중</button>`
@@ -7118,9 +7408,9 @@
       const agrid = document.getElementById('axe-grid');
       agrid.innerHTML = AXE_KEYS.map(id => {
         const a = AXES[id], owned = !!save.ownedAxes[id], eq = save.equippedAxe === id;
-        return `<div class="g-card ${eq ? 'equipped' : ''}">
+        return `<div class="g-card ${rCls(id)} ${eq ? 'equipped' : ''}">
           <div style="font-size:30px;">${a.icon}</div>
-          <div style="font-size:14.5px; font-weight:900;">${a.name}</div>
+          <div style="font-size:14px; font-weight:900;">${a.name}${rBadge(id)}</div>
           <div class="g-stat">벌목력 ${a.dmg} · 목재 획득 <b>x${a.woodMult}배</b></div>
           <div class="g-stat" style="color:#cbd5e1; flex:1;">${a.desc}</div>
           ${eq ? `<button class="nav-btn accent" style="width:100%;" disabled>✓ 장착 중</button>`
@@ -7144,9 +7434,9 @@
       const armGrid = document.getElementById('armor-grid');
       armGrid.innerHTML = ARMOR_KEYS.map(id => {
         const a = ARMORS[id], owned = !!save.ownedArmors[id], eq = save.equippedArmor === id;
-        return `<div class="g-card ${eq ? 'equipped' : ''}">
+        return `<div class="g-card ${rCls(id)} ${eq ? 'equipped' : ''}">
           <div style="font-size:30px;">${a.icon}</div>
-          <div style="font-size:14.5px; font-weight:900;">${a.name}</div>
+          <div style="font-size:14px; font-weight:900;">${a.name}${rBadge(id)}</div>
           <div class="g-stat">방어력 <b>${Math.round(a.def * 100)}%</b> · HP <b>+${formatNum(a.hp)}</b></div>
           <div class="g-stat" style="color:#cbd5e1; flex:1;">${a.desc}</div>
           ${eq ? `<button class="nav-btn accent" style="width:100%;" disabled>✓ 착용 중</button>`
@@ -7175,9 +7465,9 @@
       if (cosGrid) {
         const hatItems = HAT_KEYS.map(id => {
           const h = HATS[id], owned = !!save.ownedHats?.[id], eq = save.equippedHat === id;
-          return `<div class="g-card ${eq ? 'equipped' : ''}">
+          return `<div class="g-card ${rCls(id)} ${eq ? 'equipped' : ''}">
             <div style="font-size:30px;">${h.icon}</div>
-            <div style="font-size:14.5px; font-weight:900;">${h.name}</div>
+            <div style="font-size:14px; font-weight:900;">${h.name}${rBadge(id)}</div>
             <div class="g-stat">방어력 <b>${Math.round(h.def * 100)}%</b> · HP <b>+${formatNum(h.hp)}</b></div>
             <div class="g-stat" style="color:#cbd5e1; flex:1;">${h.desc}</div>
             ${eq ? `<button class="nav-btn accent" style="width:100%;" disabled>✓ 착용 중</button>`
@@ -7188,9 +7478,9 @@
         });
         const glassItems = GLASSES_KEYS.map(id => {
           const g = GLASSES[id], owned = !!save.ownedGlasses?.[id], eq = save.equippedGlasses === id;
-          return `<div class="g-card ${eq ? 'equipped' : ''}">
+          return `<div class="g-card ${rCls(id)} ${eq ? 'equipped' : ''}">
             <div style="font-size:30px;">${g.icon}</div>
-            <div style="font-size:14.5px; font-weight:900;">${g.name}</div>
+            <div style="font-size:14px; font-weight:900;">${g.name}${rBadge(id)}</div>
             <div class="g-stat">순수 장식 (스탯 없음)</div>
             <div class="g-stat" style="color:#cbd5e1; flex:1;">${g.desc}</div>
             ${eq ? `<button class="nav-btn accent" style="width:100%;" disabled>✓ 착용 중</button>`
@@ -8075,6 +8365,8 @@
         const { recipe: r, mult } = matched;
         const already = !r.consumable && isSmithOwned(r);
         const lackGold = (r.gold || 0) > 0 && save.coins < r.gold;
+        const lackRuby = (r.rubies || 0) > 0 && (save.rubies || 0) < r.rubies;
+        const lackDia = (r.diamonds || 0) > 0 && (save.diamonds || 0) < r.diamonds;
         if (already) {
           msgEl.style.color = '#fde047';
           msgEl.textContent = `✓ [${r.icon} ${r.name}]은(는) 이미 제작했습니다!`;
@@ -8082,6 +8374,14 @@
         } else if (lackGold) {
           msgEl.style.color = '#fda4af';
           msgEl.textContent = `🪙 골드가 부족합니다! (${formatNum(r.gold)}G 필요)`;
+          craftBtn.disabled = true;
+        } else if (lackRuby) {
+          msgEl.style.color = '#fda4af';
+          msgEl.textContent = `♦ 루비가 부족합니다! (${r.rubies}루비 필요 · 현재 ${save.rubies || 0}루비)`;
+          craftBtn.disabled = true;
+        } else if (lackDia) {
+          msgEl.style.color = '#fda4af';
+          msgEl.textContent = `💎 다이아가 부족합니다! (${r.diamonds}다이아 필요 · 현재 ${save.diamonds || 0}다이아)`;
           craftBtn.disabled = true;
         } else {
           msgEl.style.color = '#6ee7b7';
@@ -8100,10 +8400,14 @@
         const { recipe: r, mult } = m;
         if (!r.consumable && isSmithOwned(r)) return;
         if ((r.gold || 0) > 0 && save.coins < r.gold) { showToast('골드가 부족합니다!'); return; }
+        if ((r.rubies || 0) > 0 && (save.rubies || 0) < r.rubies) { showToast('루비가 부족합니다!'); return; }
+        if ((r.diamonds || 0) > 0 && (save.diamonds || 0) < r.diamonds) { showToast('다이아가 부족합니다!'); return; }
         for (const [mid, req] of Object.entries(r.mats)) {
           if ((save.inventory[mid] || 0) < req * mult) { showToast('재료가 부족합니다!'); return; }
         }
         if (r.gold) save.coins -= r.gold;
+        if (r.rubies) save.rubies -= r.rubies;
+        if (r.diamonds) save.diamonds -= r.diamonds;
         for (const [mid, req] of Object.entries(r.mats)) {
           save.inventory[mid] -= req * mult;
           if (save.inventory[mid] <= 0) delete save.inventory[mid];
@@ -8140,8 +8444,15 @@
       const listEl = document.getElementById('smith-recipe-list');
       listEl.innerHTML = BLACKSMITH_RECIPES.filter(r => !r.reqBook || save.unlockedExcalibur).map(r => {
         const owned = !r.consumable && isSmithOwned(r);
-        const canFill = (!r.gold || save.coins >= r.gold) && Object.entries(r.mats).every(([k, v]) => (save.inventory[k] || 0) >= v);
-        const matStr = (r.gold ? [`<span style="color:${save.coins >= r.gold ? '#6ee7b7' : '#fda4af'};">🪙 ${formatNum(r.gold)}G</span>`] : [])
+        const canFill = (!r.gold || save.coins >= r.gold)
+          && (!r.rubies || (save.rubies || 0) >= r.rubies)
+          && (!r.diamonds || save.diamonds >= r.diamonds)
+          && Object.entries(r.mats).every(([k, v]) => (save.inventory[k] || 0) >= v);
+        const extraCost = [];
+        if (r.gold) extraCost.push(`<span style="color:${save.coins >= r.gold ? '#6ee7b7' : '#fda4af'};">🪙 ${formatNum(r.gold)}G</span>`);
+        if (r.rubies) extraCost.push(`<span style="color:${(save.rubies || 0) >= r.rubies ? '#6ee7b7' : '#fda4af'};">♦ ${r.rubies}루비</span>`);
+        if (r.diamonds) extraCost.push(`<span style="color:${save.diamonds >= r.diamonds ? '#6ee7b7' : '#fda4af'};">💎 ${r.diamonds}다이아</span>`);
+        const matStr = extraCost
           .concat(Object.entries(r.mats).map(([k, v]) => {
             const it = LOOT_ITEMS[k], have = save.inventory[k] || 0;
             return `<span style="color:${have >= v ? '#6ee7b7' : '#fda4af'};">${it.icon} ${it.name} ${have}/${v}</span>`;
@@ -8156,9 +8467,9 @@
         } else if (owned) {
           actionHtml = `<button class="nav-btn" disabled>✓ 제작 완료</button>`;
         }
-        return `<div class="recipe-row ${canFill && !owned ? 'ready' : ''}">
+        return `<div class="recipe-row ${rCls(r.targetId || r.id)} ${canFill && !owned ? 'ready' : ''}">
           <div style="flex:1; min-width:210px;">
-            <div style="font-size:14px; font-weight:900; color:#fde047;">${r.icon} ${r.name}${r.consumable ? ` (보유 ${save.elixirs || 0}개)` : ''}</div>
+            <div style="font-size:14px; font-weight:900; color:#fde047;">${r.icon} ${r.name}${rBadge(r.targetId || r.id)}${r.consumable ? ` (보유 ${save.elixirs || 0}개)` : ''}</div>
             <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">${r.desc}</div>
             <div style="font-size:11px; margin-top:4px; line-height:1.5;">${matStr}</div>
           </div>
@@ -8441,9 +8752,9 @@
             return `<span style="color:${have >= v ? '#6ee7b7' : '#fda4af'};">${it.icon} ${it.name} ${have}/${v}</span>`;
           })).join(' · ');
 
-        return `<div class="peter-card ${eq ? 'eq' : ''}">
+        return `<div class="peter-card ${rCls(id)} ${eq ? 'eq' : ''}">
           <div style="flex:1; min-width:220px;">
-            <div style="font-size:14.5px; font-weight:900; color:#fde047;">${p.icon} ${p.name} <span style="font-size:11px; color:#7dd3fc;">(채굴력 ${p.power})</span></div>
+            <div style="font-size:14.5px; font-weight:900; color:#fde047;">${p.icon} ${p.name}${rBadge(id)} <span style="font-size:11px; color:#7dd3fc;">(채굴력 ${p.power})</span></div>
             <div style="font-size:11px; color:#cbd5e1; margin-top:2px;">확률: ${p.probTxt}</div>
             <div style="font-size:11.5px; margin-top:4px; font-weight:800;">재료: ${costParts}</div>
           </div>
@@ -8551,7 +8862,7 @@
       c.beginPath(); c.roundRect(-4, -39, 8, 11, 3); c.roundRect(8, -39, 8, 11, 3); c.fill();
       c.fillStyle = '#0f172a';
       c.beginPath(); c.arc(2, -34, 2.4, 0, 6.28); c.arc(14, -34, 2.4, 0, 6.28); c.fill();
-      drawPlayerAccessories(c, 1, 56, save.equippedHat, save.equippedGlasses, save.equippedShoe, getStone()?.id || null, performance.now() * 0.001);
+      drawPlayerAccessories(c, 1, 56, save.equippedHat, save.equippedGlasses, save.equippedShoe, getStone()?.id || null, performance.now() * 0.001, getStone2()?.id || null);
       c.restore();
     }
 
@@ -8560,12 +8871,16 @@
       if (!body) return;
 
       if (currentBagTab === 'equip') {
-        const hat = getHat(), arm = getArmor(), shoe = getShoe(), gls = getGlasses(), stn = getStone();
+        const hat = getHat(), arm = getArmor(), shoe = getShoe(), gls = getGlasses();
+        const stn1 = getStone(), stn2 = getStone2();
         const accName = save.equippedNecklace === 'demon' ? '악마 목걸이' : (save.equippedNecklace === 'gator' ? '악어 목걸이' : '비어 있음');
         const accIcon = save.equippedNecklace === 'demon' ? '😈' : (save.equippedNecklace === 'gator' ? '🐊' : '📿');
+        const stnLabel = save.level >= 100 ? '마법석 (2칸 활성!)' : '마법석 (Lv.30+/100+ 2칸)';
+        const stnVal = stn1 && stn2 ? `${stn1.name} + ${stn2.name}` : (stn1 ? stn1.name : (stn2 ? stn2.name : (save.level < 30 ? '🔒 Lv.30 제한' : '비어 있음')));
+        const stnIc = stn1 && stn2 ? `${stn1.icon}${stn2.icon}` : (stn1 ? stn1.icon : (stn2 ? stn2.icon : '🔮'));
 
-        const mkSlot = (key, label, icon, val, filled) => `
-          <button class="equip-slot ${selectedEquipSlot === key ? 'selected' : ''} ${filled ? 'filled' : ''}" data-eslot="${key}">
+        const mkSlot = (key, label, icon, val, itemId) => `
+          <button class="equip-slot ${itemId ? rCls(itemId) : ''} ${selectedEquipSlot === key ? 'selected' : ''} ${itemId ? 'filled' : ''}" data-eslot="${key}">
             <div class="equip-ic">${icon}</div>
             <div class="equip-meta">
               <span class="equip-label">${label}</span>
@@ -8574,9 +8889,9 @@
           </button>`;
 
         const slotMeta = {
-          hat:       { title: '🎩 모자 슬롯', items: HAT_KEYS.filter(id => save.ownedHats?.[id]).map(id => ({ id, ...HATS[id], eq: save.equippedHat === id })), hint: '공룡 모자는 [⚒️ 대장장이], 다이아 모자(💎10)는 [🔫 상점 → 갑옷]에서 얻을 수 있습니다.' },
+          hat:       { title: '🎩 모자/투구 슬롯', items: HAT_KEYS.filter(id => save.ownedHats?.[id]).map(id => ({ id, ...HATS[id], eq: save.equippedHat === id })), hint: '공룡 모자·레드다이아 투구(신화)는 [⚒️ 대장장이], 다이아 모자(💎10)는 [🔫 상점]에서 획득!' },
           armor:     { title: '🛡️ 갑옷 슬롯', items: ARMOR_KEYS.filter(id => save.ownedArmors?.[id]).map(id => ({ id, ...ARMORS[id], eq: save.equippedArmor === id })), hint: '[🔫 상점 → 갑옷]이나 [⚒️ 대장장이]에서 갑옷을 획득하세요.' },
-          shoe:      { title: '🥾 신발 슬롯', items: SHOE_KEYS.filter(id => save.ownedShoes?.[id]).map(id => ({ id, ...SHOES[id], eq: save.equippedShoe === id })), hint: '가죽 신발·신속 천사 신발은 [⚒️ 마을 대장장이]에서 제작할 수 있습니다.' },
+          shoe:      { title: '🥾 신발 슬롯', items: SHOE_KEYS.filter(id => save.ownedShoes?.[id]).map(id => ({ id, ...SHOES[id], eq: save.equippedShoe === id })), hint: '가죽·신속 천사 신발은 대장장이, 더블 점프 신발은 [🤖 Lv.100 지우개 박사] 처치 보상입니다.' },
           accessory: {
             title: '📿 액세서리 (목걸이) 슬롯',
             items: [
@@ -8586,38 +8901,49 @@
             hint: '악어 목걸이는 [⚒️ 대장장이], 악마 목걸이는 [🌋 거대 가고일] 처치로 얻습니다.'
           },
           glasses:   { title: '🕶️ 안경 슬롯 (순수 장식)', items: GLASSES_KEYS.filter(id => save.ownedGlasses?.[id]).map(id => ({ id, ...GLASSES[id], eq: save.equippedGlasses === id })), hint: '선글라스와 네모 안경은 [🔫 상점 → 갑옷]에서 판매 중입니다!' },
-          stone:     { title: '🔮 마법석 슬롯 (Lv.30+ 전용)', items: STONE_KEYS.filter(id => save.ownedStones?.[id]).map(id => ({ id, ...MAGIC_STONES[id], eq: save.equippedStone === id })), hint: '드래곤·악마 마법석은 [⚒️ 마을 대장장이]에서 제작하며 Lv.30 이상만 장착 가능합니다.' }
+          stone:     { title: `🔮 마법석 슬롯 (1번 Lv.30+ · 2번 Lv.100+ ${save.level >= 100 ? '해금됨!' : '잠김'})`, items: STONE_KEYS.filter(id => save.ownedStones?.[id]).map(id => ({ id, ...MAGIC_STONES[id], eq1: save.equippedStone === id, eq2: save.equippedStone2 === id })), hint: '드래곤·악마·붉은 마법석은 [⚒️ 대장장이], 동물 친구 마법석은 [📷 박물학자] 3단계 보상입니다.' }
         };
         const cur = slotMeta[selectedEquipSlot] || slotMeta.hat;
+
+        const pickerCards = selectedEquipSlot === 'stone'
+          ? cur.items.map(it => `<div class="bag-card ${rCls(it.id)} ${(it.eq1 || it.eq2) ? 'active-eq' : ''}">
+              <div style="font-size:14px; font-weight:900;">${it.icon} ${it.name}${rBadge(it.id)}</div>
+              <div style="font-size:11px; color:#cbd5e1; flex:1;">${it.desc}</div>
+              <div class="btn-row" style="justify-content:stretch;">
+                <button class="nav-btn ${it.eq1 ? 'danger' : 'green'}" style="flex:1;" data-epick="stone1:${it.id}">${it.eq1 ? '1번 해제' : '1번 장착'}</button>
+                <button class="nav-btn ${it.eq2 ? 'danger' : 'blue'}" style="flex:1;" data-epick="stone2:${it.id}" ${save.level < 100 ? 'disabled' : ''}>${save.level < 100 ? '🔒 Lv.100' : (it.eq2 ? '2번 해제' : '2번 장착')}</button>
+              </div>
+            </div>`).join('')
+          : cur.items.map(it => `<div class="bag-card ${rCls(it.id)} ${it.eq ? 'active-eq' : ''}">
+              <div style="font-size:14px; font-weight:900;">${it.icon} ${it.name}${rBadge(it.id)}</div>
+              <div style="font-size:11px; color:#cbd5e1; flex:1;">${it.desc}</div>
+              <button class="nav-btn ${it.eq ? 'danger' : 'green'}" data-epick="${selectedEquipSlot}:${it.id}">${it.eq ? '장착 해제' : '장착하기'}</button>
+            </div>`).join('');
 
         body.innerHTML = `
           <div class="equip-layout">
             <div class="equip-col">
-              ${mkSlot('hat', '모자', hat ? hat.icon : '🎩', hat ? hat.name : '비어 있음', !!hat)}
-              ${mkSlot('armor', '갑옷', arm ? arm.icon : '🛡️', arm ? arm.name : '비어 있음', !!arm)}
-              ${mkSlot('shoe', '신발', shoe ? shoe.icon : '🥾', shoe ? shoe.name : '비어 있음', !!shoe)}
+              ${mkSlot('hat', '모자/투구', hat ? hat.icon : '🎩', hat ? hat.name : '비어 있음', hat?.id || null)}
+              ${mkSlot('armor', '갑옷', arm ? arm.icon : '🛡️', arm ? arm.name : '비어 있음', arm?.id || null)}
+              ${mkSlot('shoe', '신발', shoe ? shoe.icon : '🥾', shoe ? shoe.name : '비어 있음', shoe?.id || null)}
             </div>
             <div class="equip-center">
               <canvas id="bag-preview-cv" width="132" height="152"></canvas>
               <div class="equip-stat-bar">
                 ❤️ HP <b>${formatNum(getPlayerMaxHp())}</b> · 🛡️ 방어 <b>${Math.round(getPlayerDef() * 100)}%</b><br/>
-                ⚡ 이속 <b>${Math.round((shoe?.spdMult || 1) * 100)}%</b> · ${stn ? `${stn.icon} 활성` : '🔮 미장착'}
+                ⚡ 이속 <b>${Math.round((shoe?.spdMult || 1) * 100)}%</b> · 🔮 <b>${getStones().length}/${save.level >= 100 ? 2 : 1}</b>
               </div>
             </div>
             <div class="equip-col">
-              ${mkSlot('accessory', '액세서리', accIcon, accName, !!save.equippedNecklace)}
-              ${mkSlot('glasses', '안경 (장식)', gls ? gls.icon : '👓', gls ? gls.name : '비어 있음', !!gls)}
-              ${mkSlot('stone', '마법석 (Lv.30+)', stn ? stn.icon : '🔮', stn ? stn.name : (save.level < 30 ? '🔒 Lv.30 제한' : '비어 있음'), !!stn)}
+              ${mkSlot('accessory', '액세서리', accIcon, accName, save.equippedNecklace)}
+              ${mkSlot('glasses', '안경 (장식)', gls ? gls.icon : '👓', gls ? gls.name : '비어 있음', gls?.id || null)}
+              ${mkSlot('stone', stnLabel, stnIc, stnVal, stn1?.id || stn2?.id || null)}
             </div>
           </div>
           <div class="equip-picker">
             <div style="font-size:13.5px; font-weight:900; color:var(--gold-hi); margin-bottom:8px;">${cur.title}</div>
             ${cur.items.length
-              ? `<div class="bag-grid">${cur.items.map(it => `<div class="bag-card ${it.eq ? 'active-eq' : ''}">
-                  <div style="font-size:14px; font-weight:900;">${it.icon} ${it.name}</div>
-                  <div style="font-size:11px; color:#cbd5e1; flex:1;">${it.desc}</div>
-                  <button class="nav-btn ${it.eq ? 'danger' : 'green'}" data-epick="${selectedEquipSlot}:${it.id}">${it.eq ? '장착 해제' : '장착하기'}</button>
-                </div>`).join('')}</div>`
+              ? `<div class="bag-grid">${pickerCards}</div>`
               : `<div style="font-size:12px; color:var(--muted); padding:10px 4px;">보유 중인 아이템이 없습니다.<br/>💡 ${cur.hint}</div>`}
           </div>
         `;
@@ -8629,13 +8955,20 @@
         body.querySelectorAll('[data-epick]').forEach(b => {
           b.onclick = () => {
             const [slot, id] = b.dataset.epick.split(':');
-            if (slot === 'stone' && save.level < 30) { showToast('🔒 마법석은 Lv.30 이상부터 사용할 수 있습니다!'); SFX.empty(); return; }
+            if (slot === 'stone1' && save.level < 30) { showToast('🔒 마법석은 Lv.30 이상부터 사용할 수 있습니다!'); SFX.empty(); return; }
+            if (slot === 'stone2' && save.level < 100) { showToast('🔒 두 번째 마법석 슬롯은 Lv.100부터 해금됩니다!'); SFX.empty(); return; }
             if (slot === 'hat') save.equippedHat = (save.equippedHat === id ? null : id);
             else if (slot === 'armor') save.equippedArmor = (save.equippedArmor === id ? null : id);
             else if (slot === 'shoe') save.equippedShoe = (save.equippedShoe === id ? null : id);
             else if (slot === 'accessory') save.equippedNecklace = (save.equippedNecklace === id ? null : id);
             else if (slot === 'glasses') save.equippedGlasses = (save.equippedGlasses === id ? null : id);
-            else if (slot === 'stone') save.equippedStone = (save.equippedStone === id ? null : id);
+            else if (slot === 'stone1') {
+              if (save.equippedStone === id) save.equippedStone = null;
+              else { if (save.equippedStone2 === id) save.equippedStone2 = null; save.equippedStone = id; }
+            } else if (slot === 'stone2') {
+              if (save.equippedStone2 === id) save.equippedStone2 = null;
+              else { if (save.equippedStone === id) save.equippedStone = null; save.equippedStone2 = id; }
+            }
             player.maxHp = getPlayerMaxHp();
             player.hp = Math.min(player.maxHp, player.hp + 120);
             SFX.coin(); writeSave(true); pushPresenceNow(); updateHUD(); renderBagUI();
@@ -8702,8 +9035,8 @@
         }
         Object.entries(save.inventory || {}).filter(([id, q]) => q > 0 && id !== 'dia_shard' && LOOT_ITEMS[id]).forEach(([id, q]) => {
           const it = LOOT_ITEMS[id];
-          cards.push(`<div class="bag-card">
-            <div style="font-size:13.5px; font-weight:900;">${it.icon} ${it.name} <span style="color:var(--gold-hi);">x${q}</span></div>
+          cards.push(`<div class="bag-card ${rCls(id)}">
+            <div style="font-size:13.5px; font-weight:900;">${it.icon} ${it.name}${rBadge(id)} <span style="color:var(--gold-hi);">x${q}</span></div>
             <div style="font-size:11px; color:var(--muted);">획득처: ${it.zone} · 개당 ${formatNum(it.price)}G</div>
           </div>`);
         });
@@ -8760,16 +9093,16 @@
         const cards = [];
         GUN_KEYS.filter(id => save.ownedGuns[id]).forEach(id => {
           const g = GUNS[id], eq = save.equippedGun === id && !axeMode;
-          cards.push(`<div class="bag-card ${eq ? 'active-eq' : ''}">
-            <div style="font-size:14px; font-weight:900;">${g.icon} ${g.name}${getGunEnhance(id) > 0 ? ` +${getGunEnhance(id)}` : ''}</div>
+          cards.push(`<div class="bag-card ${rCls(id)} ${eq ? 'active-eq' : ''}">
+            <div style="font-size:14px; font-weight:900;">${g.icon} ${g.name}${rBadge(id)}${getGunEnhance(id) > 0 ? ` +${getGunEnhance(id)}` : ''}</div>
             <div style="font-size:11px; color:var(--muted);">총기 · ATK ${formatNum(getGunDmg(id))}</div>
             <button class="nav-btn ${eq ? 'accent' : 'blue'}" data-bageq-gun="${id}">${eq ? '✓ 장착 중' : '꺼내 장착'}</button>
           </div>`);
         });
         AXE_KEYS.filter(id => save.ownedAxes[id]).forEach(id => {
           const a = AXES[id], eq = save.equippedAxe === id && axeMode;
-          cards.push(`<div class="bag-card ${eq ? 'active-eq' : ''}">
-            <div style="font-size:14px; font-weight:900;">${a.icon} ${a.name}</div>
+          cards.push(`<div class="bag-card ${rCls(id)} ${eq ? 'active-eq' : ''}">
+            <div style="font-size:14px; font-weight:900;">${a.icon} ${a.name}${rBadge(id)}</div>
             <div style="font-size:11px; color:var(--muted);">근접/도끼 · 공격 ${a.dmg} · 벌목 x${a.woodMult}</div>
             <button class="nav-btn ${eq ? 'accent' : 'green'}" data-bageq-axe="${id}">${eq ? '✓ 손에 듦' : '꺼내 들기'}</button>
           </div>`);
@@ -8857,7 +9190,24 @@
       }
       html += DEMON_ZONE_KEYS.map(id => renderZoneCard(id, !save.demonRealmUnlocked || save.level < ZONES[id].reqLv)).join('');
 
+      const hcOpen = !!ZONES[currentZone]?.isHardcore;
+      html += `<button type="button" class="realm-divider r-darkmatter" id="btn-toggle-hc" style="width:100%; text-align:left; cursor:pointer; color:#fbcfe8; display:flex; justify-content:space-between; align-items:center;">
+        <span>💀 Lv.85+ 하드코어 던전 (평균보다 강력한 몹 · 3.5배 골드 · 2.5배 XP · 처치 시 💎 드랍!)</span>
+        <span id="hc-arrow">${hcOpen ? '▲ 접기' : '▼ 열기'}</span>
+      </button>`;
+      html += `<div id="hc-zone-wrap" style="display:${hcOpen ? 'block' : 'none'};">${HARDCORE_ZONE_KEYS.map(id => renderZoneCard(id)).join('')}</div>`;
+
       box.innerHTML = html;
+      const hcToggleBtn = document.getElementById('btn-toggle-hc');
+      const hcWrap = document.getElementById('hc-zone-wrap');
+      const hcArrow = document.getElementById('hc-arrow');
+      if (hcToggleBtn && hcWrap) {
+        hcToggleBtn.onclick = () => {
+          const opened = hcWrap.style.display !== 'none';
+          hcWrap.style.display = opened ? 'none' : 'block';
+          if (hcArrow) hcArrow.textContent = opened ? '▼ 열기' : '▲ 접기';
+        };
+      }
       box.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { closeAllModals(); enterZone(b.dataset.go); });
       openModal('modal-map');
     }
@@ -9325,7 +9675,7 @@
       Digit1: 'basic_pistol', Digit2: 'revolver', Digit3: 'adv_pistol', Digit4: 'bolt_rifle',
       Digit5: 'assault_rifle', Digit6: 'ak47', Digit7: 'k2_rifle', Digit8: 'sniper_rifle',
       Digit9: 'minigun', Digit0: 'rpg', Minus: 'energy_pistol', Equal: 'energy_rifle',
-      BracketLeft: 'beam_rifle', BracketRight: 'mythic_rifle', Backslash: 'energy_bayonet', Semicolon: 'golden_revolver'
+      BracketLeft: 'beam_rifle', BracketRight: 'mythic_rifle', Backslash: 'energy_bayonet', Semicolon: 'golden_revolver', Quote: 'rainbow_rifle'
     };
 
     window.addEventListener('keydown', (e) => {
